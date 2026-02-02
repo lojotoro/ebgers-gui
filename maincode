@@ -111,20 +111,48 @@ local activeTabColor = Color3.fromRGB(80, 120, 220)
 local inactiveTabColor = Color3.fromRGB(40,40,40)
 
 ------------------------------------------------
--- CONTAINERS
+-- SCROLLING CONTAINERS SYSTEM
 ------------------------------------------------
-local targettedFrame = Instance.new("Frame", mainContent)
-targettedFrame.Size = UDim2.new(1, -10, 1, -110)
-targettedFrame.Position = UDim2.new(0, 5, 0, 34)
-targettedFrame.BackgroundTransparency = 1
+-- Function to create a scrollable frame
+local function createScrollableFrame(parent)
+    -- Main scrolling container - LARGER VISIBLE AREA
+    local scrollingFrame = Instance.new("ScrollingFrame", parent)
+    scrollingFrame.Size = UDim2.new(1, -10, 1, -40)  -- Larger visible area (more height)
+    scrollingFrame.Position = UDim2.new(0, 5, 0, 34)
+    scrollingFrame.BackgroundTransparency = 1
+    scrollingFrame.ScrollBarThickness = 8
+    scrollingFrame.ScrollBarImageColor3 = Color3.fromRGB(120, 120, 120)
+    scrollingFrame.ScrollBarImageTransparency = 0.5
+    scrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 500)  -- Scrollable area
+    scrollingFrame.ScrollingDirection = Enum.ScrollingDirection.Y
+    scrollingFrame.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
+    scrollingFrame.BorderSizePixel = 0
+    
+    -- Content container inside scrolling frame
+    local contentFrame = Instance.new("Frame", scrollingFrame)
+    contentFrame.Size = UDim2.new(1, 0, 0, 500)  -- Fixed size for content
+    contentFrame.Position = UDim2.new(0, 0, 0, 0)
+    contentFrame.BackgroundTransparency = 1
+    
+    return scrollingFrame, contentFrame
+end
 
-local automatedFrame = targettedFrame:Clone()
-automatedFrame.Parent = mainContent
-automatedFrame.Visible = false
+------------------------------------------------
+-- CREATE SCROLLABLE FRAMES FOR EACH TAB
+------------------------------------------------
+-- Targetted tab
+local targettedScrollingFrame, targettedContent = createScrollableFrame(mainContent)
 
-local miscFrame = targettedFrame:Clone()
-miscFrame.Parent = mainContent
-miscFrame.Visible = false
+-- Automated tab
+local automatedScrollingFrame, automatedContent = createScrollableFrame(mainContent)
+automatedScrollingFrame.Visible = false
+
+-- Misc tab
+local miscScrollingFrame, miscContent = createScrollableFrame(mainContent)
+miscScrollingFrame.Visible = false
+
+-- Increase canvas size for more content (Misc needs more space)
+miscScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 700)  -- Increased for Nuke Audio
 
 ------------------------------------------------
 -- HELPERS
@@ -202,9 +230,9 @@ local function createTextBoxWithX(parent, yPosition)
     return textBox, xButton, container
 end
 
--- Create text boxes with X buttons
-local targettedBox, targettedXButton, targettedContainer = createTextBoxWithX(targettedFrame, 150)
-local automatedBox, automatedXButton, automatedContainer = createTextBoxWithX(automatedFrame, 150)  -- Fixed position
+-- Create text boxes with X buttons - FIXED POSITIONS
+local targettedBox, targettedXButton, targettedContainer = createTextBoxWithX(targettedContent, 150)
+local automatedBox, automatedXButton, automatedContainer = createTextBoxWithX(automatedContent, 180)  -- Fixed position
 
 -- Function to clear both text boxes
 local function clearBothTextBoxes()
@@ -289,14 +317,14 @@ end)
 ------------------------------------------------
 -- TARGETTED CONTENT
 ------------------------------------------------
-local blazeToggle = makeToggle(targettedFrame, "Instant Blaze", 0)
-local natureToggle = makeToggle(targettedFrame, "Nature Snipe", 30)
+local blazeToggle = makeToggle(targettedContent, "Instant Blaze", 0)
+local natureToggle = makeToggle(targettedContent, "Nature Snipe", 30)
 
-local angelUltToggle = makeToggle(targettedFrame, "Angel Ult", 60)
-local illusionToggle = makeToggle(targettedFrame, "Illusion Teleport", 90)
+local angelUltToggle = makeToggle(targettedContent, "Angel Ult", 60)
+local illusionToggle = makeToggle(targettedContent, "Illusion Teleport", 90)
 
 -- Illusion Teleport Selector
-local illusionFrame = Instance.new("Frame", targettedFrame)
+local illusionFrame = Instance.new("Frame", targettedContent)
 illusionFrame.Size = UDim2.new(1, 0, 0, 26)
 illusionFrame.Position = UDim2.new(0, 0, 0, 120)
 illusionFrame.BackgroundTransparency = 1
@@ -333,48 +361,353 @@ toHeavenBtn.MouseButton1Click:Connect(function()
 end)
 
 -- Angel Fling Toggle
-local angelFlingToggle = makeToggle(targettedFrame, "Angel Fling", 180)
+local angelFlingToggle = makeToggle(targettedContent, "Angel Fling", 180)
 
 -- Solar Blast Toggle (below Angel Fling)
-local solarBlastToggle = makeToggle(targettedFrame, "Solar Blast", 210)
+local solarBlastToggle = makeToggle(targettedContent, "Solar Blast", 210)
 
 -- Genesis Ray Toggle (below Solar Blast)
-local genesisRayToggle = makeToggle(targettedFrame, "Genesis Ray", 240)
+local genesisRayToggle = makeToggle(targettedContent, "Genesis Ray", 240)
 
 ------------------------------------------------
 -- AUTOMATED CONTENT
 ------------------------------------------------
 -- Lightning Barrage Toggle
-local lightningBarrageToggle = makeToggle(automatedFrame, "Lightning Barrage", 0)
+local lightningBarrageToggle = makeToggle(automatedContent, "Lightning Barrage", 0)
 
 -- Orbital Strike Toggle
-local orbitalStrikeToggle = makeToggle(automatedFrame, "Orbital Strike", 30)
+local orbitalStrikeToggle = makeToggle(automatedContent, "Orbital Strike", 30)
+
+-- Crystal Luminous Dispersion Toggle (NEW - below Orbital Strike)
+local crystalDispersionToggle = makeToggle(automatedContent, "Crystal Dispersion", 60)
 
 -- Angel Ult (Automated) Toggle
-local angelUltAutomatedToggle = makeToggle(automatedFrame, "Angel Ult", 60)
+local angelUltAutomatedToggle = makeToggle(automatedContent, "Angel Ult", 90)
 
 -- Reset Character Toggle (now ON/OFF with keybind)
-local resetCharToggle = makeToggle(automatedFrame, "Reset Character", 90)
+local resetCharToggle = makeToggle(automatedContent, "Reset Character", 120)
 
 -- Unlock Ultimate Toggle (now ON/OFF with keybind)
-local unlockUltimateToggle = makeToggle(automatedFrame, "Unlock Ultimate", 120)
+local unlockUltimateToggle = makeToggle(automatedContent, "Unlock Ultimate", 150)
 
 ------------------------------------------------
 -- MISC CONTENT
 ------------------------------------------------
-local unlockBtn = makeAction(miscFrame, "Unlock Ultimate", 0)
-local antiAceBtn = makeAction(miscFrame, "Anti Ace", 30)
-local infStamBtn = makeAction(miscFrame, "Infinite Stamina", 60)
-local antiTPBtn = makeAction(miscFrame, "Anti Tech-TP", 90)
+local unlockBtn = makeAction(miscContent, "Unlock Ultimate", 0)
+local antiAceBtn = makeAction(miscContent, "Anti Ace", 30)
+local infStamBtn = makeAction(miscContent, "Infinite Stamina", 60)
+local antiTPBtn = makeAction(miscContent, "Anti Tech-TP", 90)
 
 -- Anti Void Button
-local antiVoidToggle = makeToggle(miscFrame, "Anti Void", 120)
+local antiVoidToggle = makeToggle(miscContent, "Anti Void", 120)
 
-local punchAuraToggle = makeToggle(miscFrame, "Punch Aura", 150)
-local infBulletsToggle = makeToggle(miscFrame, "Infinite Bullets", 180)
+local punchAuraToggle = makeToggle(miscContent, "Punch Aura", 150)
+local infBulletsToggle = makeToggle(miscContent, "Infinite Bullets", 180)
 
 -- Anti Exploits Toggle (below Infinite Bullets)
-local antiExploitsToggle = makeToggle(miscFrame, "Anti Exploits", 210)
+local antiExploitsToggle = makeToggle(miscContent, "Anti Exploits", 210)
+
+------------------------------------------------
+-- PLAY SOUND SECTION (NEW)
+------------------------------------------------
+-- Play Sound Button (soft purple)
+local playSoundBtn = Instance.new("TextButton", miscContent)
+playSoundBtn.Size = UDim2.new(1, 0, 0, 26)
+playSoundBtn.Position = UDim2.new(0, 0, 0, 240)
+playSoundBtn.Text = "Play Sound"
+playSoundBtn.Font = Enum.Font.GothamBold
+playSoundBtn.TextSize = 14
+playSoundBtn.TextColor3 = Color3.new(1,1,1)
+playSoundBtn.BackgroundColor3 = Color3.fromRGB(160, 120, 200)  -- Soft purple
+playSoundBtn.BackgroundTransparency = 0.15
+Instance.new("UICorner", playSoundBtn)
+
+-- Text box for sound ID (separate from others)
+local soundIdContainer = Instance.new("Frame", miscContent)
+soundIdContainer.Size = UDim2.new(1, 0, 0, 26)
+soundIdContainer.Position = UDim2.new(0, 0, 0, 270)
+soundIdContainer.BackgroundTransparency = 1
+
+-- X button for sound ID
+local soundIdXButton = Instance.new("TextButton", soundIdContainer)
+soundIdXButton.Size = UDim2.new(0, 26, 0, 26)
+soundIdXButton.Position = UDim2.new(0, 0, 0, 0)
+soundIdXButton.Text = "X"
+soundIdXButton.Font = Enum.Font.GothamBold
+soundIdXButton.TextSize = 14
+soundIdXButton.TextColor3 = Color3.new(1, 1, 1)
+soundIdXButton.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+soundIdXButton.BackgroundTransparency = 0.1
+soundIdXButton.AutoButtonColor = false
+Instance.new("UICorner", soundIdXButton)
+
+-- Sound ID text box
+local soundIdTextBox = Instance.new("TextBox", soundIdContainer)
+soundIdTextBox.Size = UDim2.new(1, -30, 1, 0)
+soundIdTextBox.Position = UDim2.new(0, 30, 0, 0)
+soundIdTextBox.Font = Enum.Font.Gotham
+soundIdTextBox.TextSize = 13
+soundIdTextBox.BackgroundColor3 = Color3.fromRGB(45,45,45)
+soundIdTextBox.BackgroundTransparency = 0.1
+soundIdTextBox.TextColor3 = Color3.new(1,1,1)
+soundIdTextBox.ClearTextOnFocus = false
+soundIdTextBox.PlaceholderText = "rbxassetid://"
+soundIdTextBox.Text = ""
+Instance.new("UICorner", soundIdTextBox)
+
+-- Loop options container
+local loopContainer = Instance.new("Frame", miscContent)
+loopContainer.Size = UDim2.new(1, 0, 0, 26)
+loopContainer.Position = UDim2.new(0, 0, 0, 300)
+loopContainer.BackgroundTransparency = 1
+
+-- Loop button (soft pink)
+local loopBtn = Instance.new("TextButton", loopContainer)
+loopBtn.Size = UDim2.new(0, 60, 1, 0)
+loopBtn.Position = UDim2.new(0, 0, 0, 0)
+loopBtn.Text = "Loop"
+loopBtn.Font = Enum.Font.GothamBold
+loopBtn.TextSize = 13
+loopBtn.TextColor3 = Color3.new(1,1,1)
+loopBtn.BackgroundColor3 = Color3.fromRGB(220, 150, 200)  -- Soft pink
+loopBtn.BackgroundTransparency = 0.15
+Instance.new("UICorner", loopBtn)
+
+-- Yes/No toggle container
+local yesNoContainer = Instance.new("Frame", loopContainer)
+yesNoContainer.Size = UDim2.new(0, 70, 1, 0)
+yesNoContainer.Position = UDim2.new(0, 65, 0, 0)
+yesNoContainer.BackgroundTransparency = 1
+
+-- Yes button
+local yesBtn = Instance.new("TextButton", yesNoContainer)
+yesBtn.Size = UDim2.new(0.5, -2, 1, 0)
+yesBtn.Position = UDim2.new(0, 0, 0, 0)
+yesBtn.Text = "Yes"
+yesBtn.Font = Enum.Font.GothamBold
+yesBtn.TextSize = 12
+yesBtn.TextColor3 = Color3.new(1,1,1)
+yesBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 60)
+yesBtn.BackgroundTransparency = 0.1
+Instance.new("UICorner", yesBtn)
+
+-- No button
+local noBtn = Instance.new("TextButton", yesNoContainer)
+noBtn.Size = UDim2.new(0.5, -2, 1, 0)
+noBtn.Position = UDim2.new(0.5, 0, 0, 0)
+noBtn.Text = "No"
+noBtn.Font = Enum.Font.GothamBold
+noBtn.TextSize = 12
+noBtn.TextColor3 = Color3.new(1,1,1)
+noBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+noBtn.BackgroundTransparency = 0.1
+Instance.new("UICorner", noBtn)
+
+-- Delay text box
+local delayTextBox = Instance.new("TextBox", loopContainer)
+delayTextBox.Size = UDim2.new(0, 50, 1, 0)
+delayTextBox.Position = UDim2.new(1, -55, 0, 0)
+delayTextBox.Font = Enum.Font.Gotham
+delayTextBox.TextSize = 12
+delayTextBox.BackgroundColor3 = Color3.fromRGB(45,45,45)
+delayTextBox.BackgroundTransparency = 0.1
+delayTextBox.TextColor3 = Color3.new(1,1,1)
+delayTextBox.ClearTextOnFocus = false
+delayTextBox.PlaceholderText = "10"
+delayTextBox.Text = "10"
+Instance.new("UICorner", delayTextBox)
+
+-- Delay label
+local delayLabel = Instance.new("TextLabel", loopContainer)
+delayLabel.Size = UDim2.new(0, 45, 1, 0)
+delayLabel.Position = UDim2.new(1, -105, 0, 0)
+delayLabel.Text = "Delay:"
+delayLabel.Font = Enum.Font.Gotham
+delayLabel.TextSize = 12
+delayLabel.TextColor3 = Color3.new(0.8, 0.8, 0.8)
+delayLabel.BackgroundTransparency = 1
+delayLabel.TextXAlignment = Enum.TextXAlignment.Right
+
+------------------------------------------------
+-- NUKE AUDIO SECTION (NEW)
+------------------------------------------------
+-- Nuke Audio button with bright white NEON glow
+local nukeAudioBtn = Instance.new("TextButton", miscContent)
+nukeAudioBtn.Size = UDim2.new(1, 0, 0, 26)
+nukeAudioBtn.Position = UDim2.new(0, 0, 0, 330)
+nukeAudioBtn.Text = "Nuke Audio"
+nukeAudioBtn.Font = Enum.Font.GothamBold
+nukeAudioBtn.TextSize = 14
+nukeAudioBtn.TextColor3 = Color3.new(0, 0, 0)  -- Black text for contrast
+nukeAudioBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)  -- Pure white
+nukeAudioBtn.BackgroundTransparency = 0  -- Solid white
+nukeAudioBtn.AutoButtonColor = false
+
+-- Create a glowing effect with multiple layers
+local nukeGlow1 = Instance.new("Frame", nukeAudioBtn)
+nukeGlow1.Size = UDim2.new(1, 4, 1, 4)
+nukeGlow1.Position = UDim2.new(0, -2, 0, -2)
+nukeGlow1.BackgroundColor3 = Color3.fromRGB(255, 255, 255)  -- White glow
+nukeGlow1.BackgroundTransparency = 0.7
+nukeGlow1.BorderSizePixel = 0
+Instance.new("UICorner", nukeGlow1)
+
+local nukeGlow2 = Instance.new("Frame", nukeAudioBtn)
+nukeGlow2.Size = UDim2.new(1, 8, 1, 8)
+nukeGlow2.Position = UDim2.new(0, -4, 0, -4)
+nukeGlow2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)  -- White glow
+nukeGlow2.BackgroundTransparency = 0.85
+nukeGlow2.BorderSizePixel = 0
+Instance.new("UICorner", nukeGlow2)
+
+Instance.new("UICorner", nukeAudioBtn)
+
+-- Nuke Audio Loop container
+local nukeLoopContainer = Instance.new("Frame", miscContent)
+nukeLoopContainer.Size = UDim2.new(1, 0, 0, 26)
+nukeLoopContainer.Position = UDim2.new(0, 0, 0, 360)
+nukeLoopContainer.BackgroundTransparency = 1
+
+-- Nuke Loop button (NEON red)
+local nukeLoopBtn = Instance.new("TextButton", nukeLoopContainer)
+nukeLoopBtn.Size = UDim2.new(0, 60, 1, 0)
+nukeLoopBtn.Position = UDim2.new(0, 0, 0, 0)
+nukeLoopBtn.Text = "Loop"
+nukeLoopBtn.Font = Enum.Font.GothamBold
+nukeLoopBtn.TextSize = 13
+nukeLoopBtn.TextColor3 = Color3.new(1, 1, 1)  -- White text
+nukeLoopBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)  -- NEON RED
+nukeLoopBtn.BackgroundTransparency = 0
+nukeLoopBtn.AutoButtonColor = false
+
+-- NEON red glow effect
+local loopGlow1 = Instance.new("Frame", nukeLoopBtn)
+loopGlow1.Size = UDim2.new(1, 4, 1, 4)
+loopGlow1.Position = UDim2.new(0, -2, 0, -2)
+loopGlow1.BackgroundColor3 = Color3.fromRGB(255, 50, 50)  -- Red glow
+loopGlow1.BackgroundTransparency = 0.6
+loopGlow1.BorderSizePixel = 0
+Instance.new("UICorner", loopGlow1)
+
+local loopGlow2 = Instance.new("Frame", nukeLoopBtn)
+loopGlow2.Size = UDim2.new(1, 8, 1, 8)
+loopGlow2.Position = UDim2.new(0, -4, 0, -4)
+loopGlow2.BackgroundColor3 = Color3.fromRGB(255, 50, 50)  -- Red glow
+loopGlow2.BackgroundTransparency = 0.8
+loopGlow2.BorderSizePixel = 0
+Instance.new("UICorner", loopGlow2)
+
+Instance.new("UICorner", nukeLoopBtn)
+
+-- Nuke Yes/No toggle container
+local nukeYesNoContainer = Instance.new("Frame", nukeLoopContainer)
+nukeYesNoContainer.Size = UDim2.new(0, 70, 1, 0)
+nukeYesNoContainer.Position = UDim2.new(0, 65, 0, 0)
+nukeYesNoContainer.BackgroundTransparency = 1
+
+-- Nuke Yes button
+local nukeYesBtn = Instance.new("TextButton", nukeYesNoContainer)
+nukeYesBtn.Size = UDim2.new(0.5, -2, 1, 0)
+nukeYesBtn.Position = UDim2.new(0, 0, 0, 0)
+nukeYesBtn.Text = "Yes"
+nukeYesBtn.Font = Enum.Font.GothamBold
+nukeYesBtn.TextSize = 12
+nukeYesBtn.TextColor3 = Color3.new(1, 1, 1)
+nukeYesBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 60)
+nukeYesBtn.BackgroundTransparency = 0.1
+Instance.new("UICorner", nukeYesBtn)
+
+-- Nuke No button
+local nukeNoBtn = Instance.new("TextButton", nukeYesNoContainer)
+nukeNoBtn.Size = UDim2.new(0.5, -2, 1, 0)
+nukeNoBtn.Position = UDim2.new(0.5, 0, 0, 0)
+nukeNoBtn.Text = "No"
+nukeNoBtn.Font = Enum.Font.GothamBold
+nukeNoBtn.TextSize = 12
+nukeNoBtn.TextColor3 = Color3.new(1, 1, 1)
+nukeNoBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+nukeNoBtn.BackgroundTransparency = 0.1
+Instance.new("UICorner", nukeNoBtn)
+
+-- Nuke Delay text box
+local nukeDelayTextBox = Instance.new("TextBox", nukeLoopContainer)
+nukeDelayTextBox.Size = UDim2.new(0, 50, 1, 0)
+nukeDelayTextBox.Position = UDim2.new(1, -55, 0, 0)
+nukeDelayTextBox.Font = Enum.Font.Gotham
+nukeDelayTextBox.TextSize = 12
+nukeDelayTextBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+nukeDelayTextBox.BackgroundTransparency = 0.1
+nukeDelayTextBox.TextColor3 = Color3.new(1, 1, 1)
+nukeDelayTextBox.ClearTextOnFocus = false
+nukeDelayTextBox.PlaceholderText = "5"
+nukeDelayTextBox.Text = "5"
+Instance.new("UICorner", nukeDelayTextBox)
+
+-- Nuke Delay label
+local nukeDelayLabel = Instance.new("TextLabel", nukeLoopContainer)
+nukeDelayLabel.Size = UDim2.new(0, 45, 1, 0)
+nukeDelayLabel.Position = UDim2.new(1, -105, 0, 0)
+nukeDelayLabel.Text = "Delay:"
+nukeDelayLabel.Font = Enum.Font.Gotham
+nukeDelayLabel.TextSize = 12
+nukeDelayLabel.TextColor3 = Color3.new(0.8, 0.8, 0.8)
+nukeDelayLabel.BackgroundTransparency = 1
+nukeDelayLabel.TextXAlignment = Enum.TextXAlignment.Right
+
+-- Add spacer at bottom for more content if needed
+local miscSpacer = Instance.new("Frame", miscContent)
+miscSpacer.Size = UDim2.new(1, 0, 0, 50)
+miscSpacer.Position = UDim2.new(0, 0, 0, 390)
+miscSpacer.BackgroundTransparency = 1
+
+-- Sound system variables
+local soundLoopOn = false
+local soundLoopTask = nil
+local loopEnabled = false  -- Default to No
+local loopDelay = 10  -- Default delay
+
+-- Nuke Audio variables
+local nukeLoopOn = false
+local nukeLoopTask = nil
+local nukeLoopEnabled = false  -- Default to No
+local nukeLoopDelay = 5  -- Default delay
+
+-- Set defaults to No for both systems
+noBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+yesBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+nukeNoBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+nukeYesBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+
+-- Yes/No button click handlers
+yesBtn.MouseButton1Click:Connect(function()
+    loopEnabled = true
+    yesBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 60)
+    noBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+end)
+
+noBtn.MouseButton1Click:Connect(function()
+    loopEnabled = false
+    yesBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+    noBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+end)
+
+-- Nuke Yes/No button click handlers
+nukeYesBtn.MouseButton1Click:Connect(function()
+    nukeLoopEnabled = true
+    nukeYesBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 60)
+    nukeNoBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+end)
+
+nukeNoBtn.MouseButton1Click:Connect(function()
+    nukeLoopEnabled = false
+    nukeYesBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+    nukeNoBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+end)
+
+-- X button for sound ID
+soundIdXButton.MouseButton1Click:Connect(function()
+    soundIdTextBox.Text = ""
+end)
 
 ------------------------------------------------
 -- STATE
@@ -388,6 +721,7 @@ local solarBlastOn = false
 local genesisRayOn = false
 local lightningBarrageOn = false
 local orbitalStrikeOn = false
+local crystalDispersionOn = false  -- NEW
 local angelUltAutomatedOn = false
 local resetCharOn = false
 local unlockUltimateOn = false
@@ -405,6 +739,7 @@ local punchAuraLoop = nil
 local bulletsLoop = nil
 local lightningBarrageLoop = nil
 local orbitalStrikeLoop = nil
+local crystalDispersionLoop = nil  -- NEW
 local angelUltAutomatedLoop = nil
 local antiVoidLoop = nil
 local antiExploitsConnection = nil
@@ -456,6 +791,44 @@ end)
 
 unlockUltimateToggle.MouseButton1Click:Connect(function()
     unlockUltimateOn = toggle(unlockUltimateToggle, unlockUltimateOn)
+end)
+
+------------------------------------------------
+-- CRYSTAL DISPERSION FUNCTION (NEW)
+------------------------------------------------
+local function fireCrystalDispersion()
+    local targetPlayer = Players:FindFirstChild(targetName)
+    if not targetPlayer or not targetPlayer.Character or not targetPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        return
+    end
+    
+    local targetHRP = targetPlayer.Character.HumanoidRootPart
+    
+    remotes.DoClientMagic:FireServer("Crystal", "Luminous Dispersion")
+    remotes.DoMagic:InvokeServer("Crystal", "Luminous Dispersion", {
+        Radius = 100000, 
+        LastPosition = targetHRP.Position
+    })
+end
+
+local function startCrystalDispersion()
+    crystalDispersionLoop = task.spawn(function()
+        while crystalDispersionOn do
+            fireCrystalDispersion()
+            task.wait(0.5)  -- Loop delay
+        end
+    end)
+end
+
+crystalDispersionToggle.MouseButton1Click:Connect(function()
+    crystalDispersionOn = toggle(crystalDispersionToggle, crystalDispersionOn)
+    
+    if crystalDispersionOn then
+        startCrystalDispersion()
+    elseif crystalDispersionLoop then
+        task.cancel(crystalDispersionLoop)
+        crystalDispersionLoop = nil
+    end
 end)
 
 ------------------------------------------------
@@ -639,6 +1012,172 @@ local function fireGenesisRay()
         remotes.DoMagic:InvokeServer("Time", "Genesis Ray", a)
     end)
 end
+
+------------------------------------------------
+-- PLAY SOUND FUNCTION (NEW)
+------------------------------------------------
+local function fireAngelicChoir()
+    local soundId = soundIdTextBox.Text
+    if soundId == "" then return end
+    
+    -- Ensure the sound ID has proper format
+    if not soundId:find("^rbxassetid://") then
+        soundId = "rbxassetid://" .. soundId
+    end
+    
+    for _, asset in ipairs(ReplicatedStorage:GetDescendants()) do
+        if asset:IsA("Sound") and asset.SoundId == soundId then
+            asset:Stop()
+            asset.TimePosition = 0
+            asset:Play()
+        end
+    end
+end
+
+local function startSoundLoop()
+    soundLoopTask = task.spawn(function()
+        while soundLoopOn do
+            fireAngelicChoir()
+            
+            -- Get current delay from text box
+            local delayText = delayTextBox.Text
+            local delayNum = tonumber(delayText) or 10
+            loopDelay = math.max(0.1, delayNum)  -- Minimum 0.1 second delay
+            
+            task.wait(loopDelay)
+        end
+    end)
+end
+
+-- Play Sound button click handler
+playSoundBtn.MouseButton1Click:Connect(function()
+    if soundIdTextBox.Text == "" then return end
+    
+    fireAngelicChoir()
+    
+    -- If loop is enabled and not already looping, start loop
+    if loopEnabled and not soundLoopOn then
+        soundLoopOn = true
+        startSoundLoop()
+    end
+end)
+
+-- Loop button click handler
+loopBtn.MouseButton1Click:Connect(function()
+    if soundIdTextBox.Text == "" then return end
+    
+    if soundLoopOn then
+        -- Stop loop
+        soundLoopOn = false
+        if soundLoopTask then
+            task.cancel(soundLoopTask)
+            soundLoopTask = nil
+        end
+        loopBtn.BackgroundColor3 = Color3.fromRGB(220, 150, 200)  -- Soft pink
+    else
+        -- Start loop
+        soundLoopOn = true
+        loopBtn.BackgroundColor3 = Color3.fromRGB(180, 100, 160)  -- Darker pink when active
+        startSoundLoop()
+    end
+end)
+
+-- Update delay when text changes
+delayTextBox:GetPropertyChangedSignal("Text"):Connect(function()
+    local delayText = delayTextBox.Text
+    local delayNum = tonumber(delayText)
+    
+    if delayNum and delayNum >= 0.1 then
+        loopDelay = delayNum
+    else
+        delayTextBox.Text = "10"  -- Reset to default if invalid
+        loopDelay = 10
+    end
+end)
+
+------------------------------------------------
+-- NUKE AUDIO FUNCTION (NEW)
+------------------------------------------------
+local ATTEMPT_REPLICATION = false
+local REMOTE_NAME = "PlaySound"
+
+local function fireAllAudio()
+    print("Scanning ReplicatedStorage for audio...")
+    local count = 0
+    
+    for _, asset in ipairs(ReplicatedStorage:GetDescendants()) do
+        if asset:IsA("Sound") then
+            count = count + 1
+            asset:Play()
+            
+            if ATTEMPT_REPLICATION then
+                local remote = ReplicatedStorage:FindFirstChild(REMOTE_NAME, true)
+                if remote and remote:IsA("RemoteEvent") then
+                    remote:FireServer(asset) 
+                end
+            end
+        end
+    end
+    
+    print("Fired " .. count .. " audio assets (Local).")
+end
+
+local function startNukeAudioLoop()
+    nukeLoopTask = task.spawn(function()
+        while nukeLoopOn do
+            fireAllAudio()
+            
+            -- Get current delay from text box
+            local delayText = nukeDelayTextBox.Text
+            local delayNum = tonumber(delayText) or 5
+            nukeLoopDelay = math.max(0.1, delayNum)  -- Minimum 0.1 second delay
+            
+            task.wait(nukeLoopDelay)
+        end
+    end)
+end
+
+-- Nuke Audio button click handler
+nukeAudioBtn.MouseButton1Click:Connect(function()
+    fireAllAudio()
+    
+    -- If loop is enabled and not already looping, start loop
+    if nukeLoopEnabled and not nukeLoopOn then
+        nukeLoopOn = true
+        startNukeAudioLoop()
+    end
+end)
+
+-- Nuke Loop button click handler
+nukeLoopBtn.MouseButton1Click:Connect(function()
+    if nukeLoopOn then
+        -- Stop loop
+        nukeLoopOn = false
+        if nukeLoopTask then
+            task.cancel(nukeLoopTask)
+            nukeLoopTask = nil
+        end
+        nukeLoopBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)  -- NEON RED
+    else
+        -- Start loop
+        nukeLoopOn = true
+        nukeLoopBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)  -- Darker red when active
+        startNukeAudioLoop()
+    end
+end)
+
+-- Update nuke delay when text changes
+nukeDelayTextBox:GetPropertyChangedSignal("Text"):Connect(function()
+    local delayText = nukeDelayTextBox.Text
+    local delayNum = tonumber(delayText)
+    
+    if delayNum and delayNum >= 0.1 then
+        nukeLoopDelay = delayNum
+    else
+        nukeDelayTextBox.Text = "5"  -- Reset to default if invalid
+        nukeLoopDelay = 5
+    end
+end)
 
 ------------------------------------------------
 -- ANTI VOID FUNCTION (CONSTANT TELEPORT)
@@ -1051,27 +1590,27 @@ end
 -- TAB SWITCHING (3 TABS)
 ------------------------------------------------
 local function showTargetted()
-    targettedFrame.Visible = true
-    automatedFrame.Visible = false
-    miscFrame.Visible = false
+    targettedScrollingFrame.Visible = true
+    automatedScrollingFrame.Visible = false
+    miscScrollingFrame.Visible = false
     tabTargetted.BackgroundColor3 = activeTabColor
     tabAutomated.BackgroundColor3 = inactiveTabColor
     tabMisc.BackgroundColor3 = inactiveTabColor
 end
 
 local function showAutomated()
-    targettedFrame.Visible = false
-    automatedFrame.Visible = true
-    miscFrame.Visible = false
+    targettedScrollingFrame.Visible = false
+    automatedScrollingFrame.Visible = true
+    miscScrollingFrame.Visible = false
     tabTargetted.BackgroundColor3 = inactiveTabColor
     tabAutomated.BackgroundColor3 = activeTabColor
     tabMisc.BackgroundColor3 = inactiveTabColor
 end
 
 local function showMisc()
-    targettedFrame.Visible = false
-    automatedFrame.Visible = false
-    miscFrame.Visible = true
+    targettedScrollingFrame.Visible = false
+    automatedScrollingFrame.Visible = false
+    miscScrollingFrame.Visible = true
     tabTargetted.BackgroundColor3 = inactiveTabColor
     tabAutomated.BackgroundColor3 = inactiveTabColor
     tabMisc.BackgroundColor3 = activeTabColor
