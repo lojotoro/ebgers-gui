@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
 local CoreGui = game:GetService("CoreGui")
+local Lighting = game:GetService("Lighting")
 
 ------------------------------------------------
 -- PLAYER
@@ -113,24 +114,21 @@ local inactiveTabColor = Color3.fromRGB(40,40,40)
 ------------------------------------------------
 -- SCROLLING CONTAINERS SYSTEM
 ------------------------------------------------
--- Function to create a scrollable frame
 local function createScrollableFrame(parent)
-    -- Main scrolling container - LARGER VISIBLE AREA
     local scrollingFrame = Instance.new("ScrollingFrame", parent)
-    scrollingFrame.Size = UDim2.new(1, -10, 1, -40)  -- Larger visible area (more height)
+    scrollingFrame.Size = UDim2.new(1, -10, 1, -40)
     scrollingFrame.Position = UDim2.new(0, 5, 0, 34)
     scrollingFrame.BackgroundTransparency = 1
     scrollingFrame.ScrollBarThickness = 8
     scrollingFrame.ScrollBarImageColor3 = Color3.fromRGB(120, 120, 120)
     scrollingFrame.ScrollBarImageTransparency = 0.5
-    scrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 500)  -- Scrollable area
+    scrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 500)
     scrollingFrame.ScrollingDirection = Enum.ScrollingDirection.Y
     scrollingFrame.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
     scrollingFrame.BorderSizePixel = 0
     
-    -- Content container inside scrolling frame
     local contentFrame = Instance.new("Frame", scrollingFrame)
-    contentFrame.Size = UDim2.new(1, 0, 0, 500)  -- Fixed size for content
+    contentFrame.Size = UDim2.new(1, 0, 0, 500)
     contentFrame.Position = UDim2.new(0, 0, 0, 0)
     contentFrame.BackgroundTransparency = 1
     
@@ -140,19 +138,15 @@ end
 ------------------------------------------------
 -- CREATE SCROLLABLE FRAMES FOR EACH TAB
 ------------------------------------------------
--- Targetted tab
 local targettedScrollingFrame, targettedContent = createScrollableFrame(mainContent)
 
--- Automated tab
 local automatedScrollingFrame, automatedContent = createScrollableFrame(mainContent)
 automatedScrollingFrame.Visible = false
 
--- Misc tab
 local miscScrollingFrame, miscContent = createScrollableFrame(mainContent)
 miscScrollingFrame.Visible = false
 
--- Increase canvas size for more content (Misc needs more space)
-miscScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 700)  -- Increased for Nuke Audio
+miscScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 700)
 
 ------------------------------------------------
 -- HELPERS
@@ -193,14 +187,12 @@ local isSyncing = false
 local lastTextFromTargetted = ""
 local lastTextFromAutomated = ""
 
--- Function to create a text box with X button
 local function createTextBoxWithX(parent, yPosition)
     local container = Instance.new("Frame", parent)
     container.Size = UDim2.new(1, 0, 0, 26)
     container.Position = UDim2.new(0, 0, 0, yPosition)
     container.BackgroundTransparency = 1
     
-    -- Red X button
     local xButton = Instance.new("TextButton", container)
     xButton.Size = UDim2.new(0, 26, 0, 26)
     xButton.Position = UDim2.new(0, 0, 0, 0)
@@ -213,7 +205,6 @@ local function createTextBoxWithX(parent, yPosition)
     xButton.AutoButtonColor = false
     Instance.new("UICorner", xButton)
     
-    -- Text box (takes remaining space)
     local textBox = Instance.new("TextBox", container)
     textBox.Size = UDim2.new(1, -30, 1, 0)
     textBox.Position = UDim2.new(0, 30, 0, 0)
@@ -230,9 +221,9 @@ local function createTextBoxWithX(parent, yPosition)
     return textBox, xButton, container
 end
 
--- Create text boxes with X buttons - FIXED POSITIONS
+-- Create text boxes for both tabs - ONLY ONCE
 local targettedBox, targettedXButton, targettedContainer = createTextBoxWithX(targettedContent, 150)
-local automatedBox, automatedXButton, automatedContainer = createTextBoxWithX(automatedContent, 180)  -- Fixed position
+local automatedBox, automatedXButton, automatedContainer = createTextBoxWithX(automatedContent, 180)
 
 -- Function to clear both text boxes
 local function clearBothTextBoxes()
@@ -254,19 +245,16 @@ automatedXButton.MouseButton1Click:Connect(function()
     clearBothTextBoxes()
 end)
 
--- SIMPLE MIRROR FUNCTION
-local function mirrorText(sourceBox, targetBox, isFromTargetted)
+-- Mirror function for bidirectional sync
+local function mirrorText(sourceBox, targetBox)
     if isSyncing then return end
     isSyncing = true
     
-    -- Copy text and cursor position
     targetBox.Text = sourceBox.Text
     targetBox.CursorPosition = sourceBox.CursorPosition
-    
-    -- Update target name
     targetName = sourceBox.Text
     
-    -- Auto-complete logic (only when text changes)
+    -- Auto-complete logic
     if sourceBox.Text ~= "" then
         local matches = {}
         local lowerText = sourceBox.Text:lower()
@@ -277,7 +265,6 @@ local function mirrorText(sourceBox, targetBox, isFromTargetted)
             end
         end
         
-        -- Only auto-complete if exactly ONE match and text doesn't already match
         if #matches == 1 then
             local match = matches[1]
             if match:lower():sub(1, #lowerText) == lowerText and match ~= sourceBox.Text then
@@ -293,16 +280,16 @@ local function mirrorText(sourceBox, targetBox, isFromTargetted)
     isSyncing = false
 end
 
--- Connect mirroring (simple bidirectional mirror)
+-- Connect mirroring (bidirectional)
 targettedBox:GetPropertyChangedSignal("Text"):Connect(function()
-    mirrorText(targettedBox, automatedBox, true)
+    mirrorText(targettedBox, automatedBox)
 end)
 
 automatedBox:GetPropertyChangedSignal("Text"):Connect(function()
-    mirrorText(automatedBox, targettedBox, false)
+    mirrorText(automatedBox, targettedBox)
 end)
 
--- Backspace clears everything
+-- Backspace clears both boxes when focused
 UserInputService.InputBegan:Connect(function(i, gp)
     if gp then return end
     
@@ -323,7 +310,6 @@ local natureToggle = makeToggle(targettedContent, "Nature Snipe", 30)
 local angelUltToggle = makeToggle(targettedContent, "Angel Ult", 60)
 local illusionToggle = makeToggle(targettedContent, "Illusion Teleport", 90)
 
--- Illusion Teleport Selector
 local illusionFrame = Instance.new("Frame", targettedContent)
 illusionFrame.Size = UDim2.new(1, 0, 0, 26)
 illusionFrame.Position = UDim2.new(0, 0, 0, 120)
@@ -360,57 +346,215 @@ toHeavenBtn.MouseButton1Click:Connect(function()
     toHeavenBtn.BackgroundColor3 = Color3.fromRGB(60,200,60)
 end)
 
--- Angel Fling Toggle
 local angelFlingToggle = makeToggle(targettedContent, "Angel Fling", 180)
-
--- Solar Blast Toggle (below Angel Fling)
 local solarBlastToggle = makeToggle(targettedContent, "Solar Blast", 210)
-
--- Genesis Ray Toggle (below Solar Blast)
 local genesisRayToggle = makeToggle(targettedContent, "Genesis Ray", 240)
 
 ------------------------------------------------
 -- AUTOMATED CONTENT
 ------------------------------------------------
--- Lightning Barrage Toggle
 local lightningBarrageToggle = makeToggle(automatedContent, "Lightning Barrage", 0)
-
--- Orbital Strike Toggle
 local orbitalStrikeToggle = makeToggle(automatedContent, "Orbital Strike", 30)
-
--- Crystal Luminous Dispersion Toggle (NEW - below Orbital Strike)
 local crystalDispersionToggle = makeToggle(automatedContent, "Crystal Dispersion", 60)
-
--- Angel Ult (Automated) Toggle
 local angelUltAutomatedToggle = makeToggle(automatedContent, "Angel Ult", 90)
-
--- Reset Character Toggle (now ON/OFF with keybind)
 local resetCharToggle = makeToggle(automatedContent, "Reset Character", 120)
-
--- Unlock Ultimate Toggle (now ON/OFF with keybind)
 local unlockUltimateToggle = makeToggle(automatedContent, "Unlock Ultimate", 150)
+
+-- Text box already created at position 180 (DO NOT CREATE AGAIN)
+
+------------------------------------------------
+-- KILL ALL LOOP
+------------------------------------------------
+local killAllLoopOn = false
+local killAllLoopTask = nil
+
+local function toggleKillAll(btn, state)
+    state = not state
+    btn.Text = "Kill All Loop" .. (state and " [ON]" or " [OFF]")
+    btn.BackgroundColor3 = state and Color3.fromRGB(255,255,255) or Color3.fromRGB(20,20,20)
+    btn.TextColor3 = state and Color3.fromRGB(0,0,0) or Color3.fromRGB(255,255,255)
+    return state
+end
+
+local function scanAndKillLowHpPlayers()
+    if not killAllLoopOn then return end
+    
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= player then
+            local char = p.Character
+            if char then
+                local humanoid = char:FindFirstChildWhichIsA("Humanoid")
+                if humanoid and humanoid.Health > 0 and humanoid.Health <= 48 then
+                    local targetName = p.Name
+                    
+                    print("Kill All Loop - Targeting: " .. targetName .. " (HP: " .. humanoid.Health .. ")")
+                    
+                    if char.PrimaryPart or char:FindFirstChild("HumanoidRootPart") then
+                        local cf = (char.PrimaryPart or char.HumanoidRootPart).CFrame
+                        
+                        remotes.DoClientMagic:FireServer("Storm", "Lightning Barrage")
+                        remotes.DoMagic:InvokeServer("Storm", "Lightning Barrage", {
+                            Direction = CFrame.new(cf.Position - Vector3.new(0, 60, 0)) * CFrame.Angles(1.57, 0, 0)
+                        })
+                        
+                        task.wait(0.1)
+                        
+                        local targetHRP = char:FindFirstChild("HumanoidRootPart")
+                        if targetHRP then
+                            remotes.DoClientMagic:FireServer("Crystal", "Luminous Dispersion")
+                            remotes.DoMagic:InvokeServer("Crystal", "Luminous Dispersion", {
+                                Radius = 100000, 
+                                LastPosition = targetHRP.Position
+                            })
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+local function startKillAllLoop()
+    killAllLoopTask = task.spawn(function()
+        while killAllLoopOn do
+            scanAndKillLowHpPlayers()
+            task.wait(0.3)
+        end
+    end)
+end
+
+local killAllLoopToggle = makeToggle(automatedContent, "Kill All Loop", 210)
+
+killAllLoopToggle.BackgroundColor3 = Color3.fromRGB(20,20,20)
+killAllLoopToggle.TextColor3 = Color3.fromRGB(255,255,255)
+
+killAllLoopToggle.MouseButton1Click:Connect(function()
+    killAllLoopOn = toggleKillAll(killAllLoopToggle, killAllLoopOn)
+    
+    if killAllLoopOn then
+        print("Kill All Loop enabled - Scanning for players with ≤48 HP")
+        startKillAllLoop()
+    elseif killAllLoopTask then
+        task.cancel(killAllLoopTask)
+        killAllLoopTask = nil
+        print("Kill All Loop disabled")
+    end
+end)
 
 ------------------------------------------------
 -- MISC CONTENT
 ------------------------------------------------
-local unlockBtn = makeAction(miscContent, "Unlock Ultimate", 0)
+local antiBlindnessBtn = makeAction(miscContent, "Anti Blindness", 0)
 local antiAceBtn = makeAction(miscContent, "Anti Ace", 30)
 local infStamBtn = makeAction(miscContent, "Infinite Stamina", 60)
 local antiTPBtn = makeAction(miscContent, "Anti Tech-TP", 90)
 
--- Anti Void Button
 local antiVoidToggle = makeToggle(miscContent, "Anti Void", 120)
-
 local punchAuraToggle = makeToggle(miscContent, "Punch Aura", 150)
 local infBulletsToggle = makeToggle(miscContent, "Infinite Bullets", 180)
-
--- Anti Exploits Toggle (below Infinite Bullets)
 local antiExploitsToggle = makeToggle(miscContent, "Anti Exploits", 210)
 
 ------------------------------------------------
--- PLAY SOUND SECTION (NEW)
+-- ANTI BLINDNESS FUNCTION
 ------------------------------------------------
--- Play Sound Button (soft purple)
+local antiBlindnessActive = false
+local antiBlindnessConnection = nil
+local playerGuiConnection = nil
+local lightingConnection = nil
+
+local function enableAntiBlindness()
+    if antiBlindnessActive then 
+        disableAntiBlindness()
+        return
+    end
+    antiBlindnessActive = true
+    
+    local Players = game:GetService("Players")
+    local Lighting = game:GetService("Lighting")
+    local RunService = game:GetService("RunService")
+    
+    local LocalPlayer = Players.LocalPlayer
+    local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+    
+    local function DestroyBlindGUI(child)
+        if not child then return end
+        
+        if child.Name == "Distort" or child.Name == "ScreenGui" then
+            task.wait()
+            child:Destroy() 
+            print("Anti Blindness - Removed: " .. child.Name)
+        end
+    end
+    
+    local function CleanLightingEffects()
+        for _, effect in pairs(Lighting:GetChildren()) do
+            if effect:IsA("BlurEffect") or effect:IsA("ColorCorrectionEffect") then
+                effect:Destroy()
+            end
+        end
+    end
+    
+    for _, child in pairs(PlayerGui:GetChildren()) do
+        DestroyBlindGUI(child)
+    end
+    
+    playerGuiConnection = PlayerGui.ChildAdded:Connect(function(child)
+        DestroyBlindGUI(child)
+    end)
+    
+    CleanLightingEffects()
+    
+    Lighting.Brightness = 2.5
+    Lighting.ClockTime = 14
+    Lighting.FogEnd = 100000
+    Lighting.OutdoorAmbient = Color3.fromRGB(150, 150, 150)
+    
+    lightingConnection = RunService.RenderStepped:Connect(function()
+        Lighting.Brightness = 2.5
+        Lighting.ClockTime = 14
+        Lighting.FogEnd = 100000
+        Lighting.OutdoorAmbient = Color3.fromRGB(150, 150, 150)
+        CleanLightingEffects()
+    end)
+    
+    print("Anti Blindness enabled - Brightness increased")
+    antiBlindnessBtn.BackgroundColor3 = Color3.fromRGB(60,140,60)
+    antiBlindnessBtn.TextColor3 = Color3.new(1,1,1)
+    task.wait(0.2)
+    antiBlindnessBtn.BackgroundColor3 = Color3.fromRGB(45,45,45)
+end
+
+local function disableAntiBlindness()
+    if not antiBlindnessActive then return end
+    antiBlindnessActive = false
+    
+    if lightingConnection then
+        lightingConnection:Disconnect()
+        lightingConnection = nil
+    end
+    
+    if playerGuiConnection then
+        playerGuiConnection:Disconnect()
+        playerGuiConnection = nil
+    end
+    
+    if antiBlindnessConnection then
+        antiBlindnessConnection:Disconnect()
+        antiBlindnessConnection = nil
+    end
+    
+    print("Anti Blindness disabled")
+    antiBlindnessBtn.BackgroundColor3 = Color3.fromRGB(45,45,45)
+    antiBlindnessBtn.TextColor3 = Color3.new(1,1,1)
+end
+
+antiBlindnessBtn.MouseButton1Click:Connect(function()
+    enableAntiBlindness()
+end)
+
+------------------------------------------------
+-- PLAY SOUND SECTION
+------------------------------------------------
 local playSoundBtn = Instance.new("TextButton", miscContent)
 playSoundBtn.Size = UDim2.new(1, 0, 0, 26)
 playSoundBtn.Position = UDim2.new(0, 0, 0, 240)
@@ -418,17 +562,15 @@ playSoundBtn.Text = "Play Sound"
 playSoundBtn.Font = Enum.Font.GothamBold
 playSoundBtn.TextSize = 14
 playSoundBtn.TextColor3 = Color3.new(1,1,1)
-playSoundBtn.BackgroundColor3 = Color3.fromRGB(160, 120, 200)  -- Soft purple
+playSoundBtn.BackgroundColor3 = Color3.fromRGB(160, 120, 200)
 playSoundBtn.BackgroundTransparency = 0.15
 Instance.new("UICorner", playSoundBtn)
 
--- Text box for sound ID (separate from others)
 local soundIdContainer = Instance.new("Frame", miscContent)
 soundIdContainer.Size = UDim2.new(1, 0, 0, 26)
 soundIdContainer.Position = UDim2.new(0, 0, 0, 270)
 soundIdContainer.BackgroundTransparency = 1
 
--- X button for sound ID
 local soundIdXButton = Instance.new("TextButton", soundIdContainer)
 soundIdXButton.Size = UDim2.new(0, 26, 0, 26)
 soundIdXButton.Position = UDim2.new(0, 0, 0, 0)
@@ -441,7 +583,6 @@ soundIdXButton.BackgroundTransparency = 0.1
 soundIdXButton.AutoButtonColor = false
 Instance.new("UICorner", soundIdXButton)
 
--- Sound ID text box
 local soundIdTextBox = Instance.new("TextBox", soundIdContainer)
 soundIdTextBox.Size = UDim2.new(1, -30, 1, 0)
 soundIdTextBox.Position = UDim2.new(0, 30, 0, 0)
@@ -455,13 +596,11 @@ soundIdTextBox.PlaceholderText = "rbxassetid://"
 soundIdTextBox.Text = ""
 Instance.new("UICorner", soundIdTextBox)
 
--- Loop options container
 local loopContainer = Instance.new("Frame", miscContent)
 loopContainer.Size = UDim2.new(1, 0, 0, 26)
 loopContainer.Position = UDim2.new(0, 0, 0, 300)
 loopContainer.BackgroundTransparency = 1
 
--- Loop button (soft pink)
 local loopBtn = Instance.new("TextButton", loopContainer)
 loopBtn.Size = UDim2.new(0, 60, 1, 0)
 loopBtn.Position = UDim2.new(0, 0, 0, 0)
@@ -469,17 +608,15 @@ loopBtn.Text = "Loop"
 loopBtn.Font = Enum.Font.GothamBold
 loopBtn.TextSize = 13
 loopBtn.TextColor3 = Color3.new(1,1,1)
-loopBtn.BackgroundColor3 = Color3.fromRGB(220, 150, 200)  -- Soft pink
+loopBtn.BackgroundColor3 = Color3.fromRGB(220, 150, 200)
 loopBtn.BackgroundTransparency = 0.15
 Instance.new("UICorner", loopBtn)
 
--- Yes/No toggle container
 local yesNoContainer = Instance.new("Frame", loopContainer)
 yesNoContainer.Size = UDim2.new(0, 70, 1, 0)
 yesNoContainer.Position = UDim2.new(0, 65, 0, 0)
 yesNoContainer.BackgroundTransparency = 1
 
--- Yes button
 local yesBtn = Instance.new("TextButton", yesNoContainer)
 yesBtn.Size = UDim2.new(0.5, -2, 1, 0)
 yesBtn.Position = UDim2.new(0, 0, 0, 0)
@@ -491,7 +628,6 @@ yesBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 60)
 yesBtn.BackgroundTransparency = 0.1
 Instance.new("UICorner", yesBtn)
 
--- No button
 local noBtn = Instance.new("TextButton", yesNoContainer)
 noBtn.Size = UDim2.new(0.5, -2, 1, 0)
 noBtn.Position = UDim2.new(0.5, 0, 0, 0)
@@ -503,7 +639,6 @@ noBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
 noBtn.BackgroundTransparency = 0.1
 Instance.new("UICorner", noBtn)
 
--- Delay text box
 local delayTextBox = Instance.new("TextBox", loopContainer)
 delayTextBox.Size = UDim2.new(0, 50, 1, 0)
 delayTextBox.Position = UDim2.new(1, -55, 0, 0)
@@ -517,7 +652,6 @@ delayTextBox.PlaceholderText = "10"
 delayTextBox.Text = "10"
 Instance.new("UICorner", delayTextBox)
 
--- Delay label
 local delayLabel = Instance.new("TextLabel", loopContainer)
 delayLabel.Size = UDim2.new(0, 45, 1, 0)
 delayLabel.Position = UDim2.new(1, -105, 0, 0)
@@ -529,25 +663,23 @@ delayLabel.BackgroundTransparency = 1
 delayLabel.TextXAlignment = Enum.TextXAlignment.Right
 
 ------------------------------------------------
--- NUKE AUDIO SECTION (NEW)
+-- NUKE AUDIO SECTION
 ------------------------------------------------
--- Nuke Audio button with bright white NEON glow
 local nukeAudioBtn = Instance.new("TextButton", miscContent)
 nukeAudioBtn.Size = UDim2.new(1, 0, 0, 26)
 nukeAudioBtn.Position = UDim2.new(0, 0, 0, 330)
 nukeAudioBtn.Text = "Nuke Audio"
 nukeAudioBtn.Font = Enum.Font.GothamBold
 nukeAudioBtn.TextSize = 14
-nukeAudioBtn.TextColor3 = Color3.new(0, 0, 0)  -- Black text for contrast
-nukeAudioBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)  -- Pure white
-nukeAudioBtn.BackgroundTransparency = 0  -- Solid white
+nukeAudioBtn.TextColor3 = Color3.new(0, 0, 0)
+nukeAudioBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+nukeAudioBtn.BackgroundTransparency = 0
 nukeAudioBtn.AutoButtonColor = false
 
--- Create a glowing effect with multiple layers
 local nukeGlow1 = Instance.new("Frame", nukeAudioBtn)
 nukeGlow1.Size = UDim2.new(1, 4, 1, 4)
 nukeGlow1.Position = UDim2.new(0, -2, 0, -2)
-nukeGlow1.BackgroundColor3 = Color3.fromRGB(255, 255, 255)  -- White glow
+nukeGlow1.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 nukeGlow1.BackgroundTransparency = 0.7
 nukeGlow1.BorderSizePixel = 0
 Instance.new("UICorner", nukeGlow1)
@@ -555,36 +687,33 @@ Instance.new("UICorner", nukeGlow1)
 local nukeGlow2 = Instance.new("Frame", nukeAudioBtn)
 nukeGlow2.Size = UDim2.new(1, 8, 1, 8)
 nukeGlow2.Position = UDim2.new(0, -4, 0, -4)
-nukeGlow2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)  -- White glow
+nukeGlow2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 nukeGlow2.BackgroundTransparency = 0.85
 nukeGlow2.BorderSizePixel = 0
 Instance.new("UICorner", nukeGlow2)
 
 Instance.new("UICorner", nukeAudioBtn)
 
--- Nuke Audio Loop container
 local nukeLoopContainer = Instance.new("Frame", miscContent)
 nukeLoopContainer.Size = UDim2.new(1, 0, 0, 26)
 nukeLoopContainer.Position = UDim2.new(0, 0, 0, 360)
 nukeLoopContainer.BackgroundTransparency = 1
 
--- Nuke Loop button (NEON red)
 local nukeLoopBtn = Instance.new("TextButton", nukeLoopContainer)
 nukeLoopBtn.Size = UDim2.new(0, 60, 1, 0)
 nukeLoopBtn.Position = UDim2.new(0, 0, 0, 0)
 nukeLoopBtn.Text = "Loop"
 nukeLoopBtn.Font = Enum.Font.GothamBold
 nukeLoopBtn.TextSize = 13
-nukeLoopBtn.TextColor3 = Color3.new(1, 1, 1)  -- White text
-nukeLoopBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)  -- NEON RED
+nukeLoopBtn.TextColor3 = Color3.new(1, 1, 1)
+nukeLoopBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
 nukeLoopBtn.BackgroundTransparency = 0
 nukeLoopBtn.AutoButtonColor = false
 
--- NEON red glow effect
 local loopGlow1 = Instance.new("Frame", nukeLoopBtn)
 loopGlow1.Size = UDim2.new(1, 4, 1, 4)
 loopGlow1.Position = UDim2.new(0, -2, 0, -2)
-loopGlow1.BackgroundColor3 = Color3.fromRGB(255, 50, 50)  -- Red glow
+loopGlow1.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
 loopGlow1.BackgroundTransparency = 0.6
 loopGlow1.BorderSizePixel = 0
 Instance.new("UICorner", loopGlow1)
@@ -592,20 +721,18 @@ Instance.new("UICorner", loopGlow1)
 local loopGlow2 = Instance.new("Frame", nukeLoopBtn)
 loopGlow2.Size = UDim2.new(1, 8, 1, 8)
 loopGlow2.Position = UDim2.new(0, -4, 0, -4)
-loopGlow2.BackgroundColor3 = Color3.fromRGB(255, 50, 50)  -- Red glow
+loopGlow2.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
 loopGlow2.BackgroundTransparency = 0.8
 loopGlow2.BorderSizePixel = 0
 Instance.new("UICorner", loopGlow2)
 
 Instance.new("UICorner", nukeLoopBtn)
 
--- Nuke Yes/No toggle container
 local nukeYesNoContainer = Instance.new("Frame", nukeLoopContainer)
 nukeYesNoContainer.Size = UDim2.new(0, 70, 1, 0)
 nukeYesNoContainer.Position = UDim2.new(0, 65, 0, 0)
 nukeYesNoContainer.BackgroundTransparency = 1
 
--- Nuke Yes button
 local nukeYesBtn = Instance.new("TextButton", nukeYesNoContainer)
 nukeYesBtn.Size = UDim2.new(0.5, -2, 1, 0)
 nukeYesBtn.Position = UDim2.new(0, 0, 0, 0)
@@ -617,7 +744,6 @@ nukeYesBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 60)
 nukeYesBtn.BackgroundTransparency = 0.1
 Instance.new("UICorner", nukeYesBtn)
 
--- Nuke No button
 local nukeNoBtn = Instance.new("TextButton", nukeYesNoContainer)
 nukeNoBtn.Size = UDim2.new(0.5, -2, 1, 0)
 nukeNoBtn.Position = UDim2.new(0.5, 0, 0, 0)
@@ -629,7 +755,6 @@ nukeNoBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
 nukeNoBtn.BackgroundTransparency = 0.1
 Instance.new("UICorner", nukeNoBtn)
 
--- Nuke Delay text box
 local nukeDelayTextBox = Instance.new("TextBox", nukeLoopContainer)
 nukeDelayTextBox.Size = UDim2.new(0, 50, 1, 0)
 nukeDelayTextBox.Position = UDim2.new(1, -55, 0, 0)
@@ -643,7 +768,6 @@ nukeDelayTextBox.PlaceholderText = "5"
 nukeDelayTextBox.Text = "5"
 Instance.new("UICorner", nukeDelayTextBox)
 
--- Nuke Delay label
 local nukeDelayLabel = Instance.new("TextLabel", nukeLoopContainer)
 nukeDelayLabel.Size = UDim2.new(0, 45, 1, 0)
 nukeDelayLabel.Position = UDim2.new(1, -105, 0, 0)
@@ -654,31 +778,26 @@ nukeDelayLabel.TextColor3 = Color3.new(0.8, 0.8, 0.8)
 nukeDelayLabel.BackgroundTransparency = 1
 nukeDelayLabel.TextXAlignment = Enum.TextXAlignment.Right
 
--- Add spacer at bottom for more content if needed
 local miscSpacer = Instance.new("Frame", miscContent)
 miscSpacer.Size = UDim2.new(1, 0, 0, 50)
 miscSpacer.Position = UDim2.new(0, 0, 0, 390)
 miscSpacer.BackgroundTransparency = 1
 
--- Sound system variables
 local soundLoopOn = false
 local soundLoopTask = nil
-local loopEnabled = false  -- Default to No
-local loopDelay = 10  -- Default delay
+local loopEnabled = false
+local loopDelay = 10
 
--- Nuke Audio variables
 local nukeLoopOn = false
 local nukeLoopTask = nil
-local nukeLoopEnabled = false  -- Default to No
-local nukeLoopDelay = 5  -- Default delay
+local nukeLoopEnabled = false
+local nukeLoopDelay = 5
 
--- Set defaults to No for both systems
 noBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
 yesBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
 nukeNoBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
 nukeYesBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
 
--- Yes/No button click handlers
 yesBtn.MouseButton1Click:Connect(function()
     loopEnabled = true
     yesBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 60)
@@ -691,7 +810,6 @@ noBtn.MouseButton1Click:Connect(function()
     noBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
 end)
 
--- Nuke Yes/No button click handlers
 nukeYesBtn.MouseButton1Click:Connect(function()
     nukeLoopEnabled = true
     nukeYesBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 60)
@@ -704,7 +822,6 @@ nukeNoBtn.MouseButton1Click:Connect(function()
     nukeNoBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
 end)
 
--- X button for sound ID
 soundIdXButton.MouseButton1Click:Connect(function()
     soundIdTextBox.Text = ""
 end)
@@ -721,7 +838,7 @@ local solarBlastOn = false
 local genesisRayOn = false
 local lightningBarrageOn = false
 local orbitalStrikeOn = false
-local crystalDispersionOn = false  -- NEW
+local crystalDispersionOn = false
 local angelUltAutomatedOn = false
 local resetCharOn = false
 local unlockUltimateOn = false
@@ -730,21 +847,18 @@ local bulletsOn = false
 local antiVoidOn = false
 local antiExploitsOn = false
 
--- Angel Fling variables
 local INF = 100000000000000
 local angelFlingDebounce = false
 
--- Loop references
 local punchAuraLoop = nil
 local bulletsLoop = nil
 local lightningBarrageLoop = nil
 local orbitalStrikeLoop = nil
-local crystalDispersionLoop = nil  -- NEW
+local crystalDispersionLoop = nil
 local angelUltAutomatedLoop = nil
 local antiVoidLoop = nil
 local antiExploitsConnection = nil
 
--- Anti Exploits variables
 local savedPosition = nil
 
 ------------------------------------------------
@@ -794,7 +908,7 @@ unlockUltimateToggle.MouseButton1Click:Connect(function()
 end)
 
 ------------------------------------------------
--- CRYSTAL DISPERSION FUNCTION (NEW)
+-- CRYSTAL DISPERSION FUNCTION
 ------------------------------------------------
 local function fireCrystalDispersion()
     local targetPlayer = Players:FindFirstChild(targetName)
@@ -815,7 +929,7 @@ local function startCrystalDispersion()
     crystalDispersionLoop = task.spawn(function()
         while crystalDispersionOn do
             fireCrystalDispersion()
-            task.wait(0.5)  -- Loop delay
+            task.wait(0.5)
         end
     end)
 end
@@ -952,7 +1066,6 @@ local function fireIllusionTeleport()
     end
 end
 
--- Reset Character Function (now with toggle)
 local function resetCharacter()
     if not resetCharOn then return end
     
@@ -962,21 +1075,16 @@ local function resetCharacter()
     local hrp = char:FindFirstChild("HumanoidRootPart")
     if not hrp then return end
     
-    -- Save current position
     local savedCFrame = hrp.CFrame
     
-    -- Reset character (fastest possible)
     char:BreakJoints()
     
-    -- Wait for character to respawn
     local newChar = player.CharacterAdded:Wait()
     local newHRP = newChar:WaitForChild("HumanoidRootPart")
     
-    -- Teleport back to saved position
     newHRP.CFrame = savedCFrame
 end
 
--- Unlock Ultimate Function (now with toggle)
 local function fireUnlockUltimate()
     if not unlockUltimateOn then return end
     
@@ -987,7 +1095,6 @@ local function fireUnlockUltimate()
     remotes.DoMagic:InvokeServer("Time","Temporal Trap")
 end
 
--- Solar Blast Function (Double Ray)
 local function fireSolarBlast()
     local char = player.Character
     if not char or not char:FindFirstChild("HumanoidRootPart") then return end
@@ -996,7 +1103,6 @@ local function fireSolarBlast()
     remotes.DoMagic:InvokeServer("Solar", "Double Ray", CFrame.new(char.HumanoidRootPart.Position, mouse.Hit.p))
 end
 
--- Genesis Ray Function
 local function fireGenesisRay()
     local char = player.Character
     if not char or not char:FindFirstChild("HumanoidRootPart") then return end
@@ -1014,13 +1120,12 @@ local function fireGenesisRay()
 end
 
 ------------------------------------------------
--- PLAY SOUND FUNCTION (NEW)
+-- PLAY SOUND FUNCTION
 ------------------------------------------------
 local function fireAngelicChoir()
     local soundId = soundIdTextBox.Text
     if soundId == "" then return end
     
-    -- Ensure the sound ID has proper format
     if not soundId:find("^rbxassetid://") then
         soundId = "rbxassetid://" .. soundId
     end
@@ -1039,50 +1144,43 @@ local function startSoundLoop()
         while soundLoopOn do
             fireAngelicChoir()
             
-            -- Get current delay from text box
             local delayText = delayTextBox.Text
             local delayNum = tonumber(delayText) or 10
-            loopDelay = math.max(0.1, delayNum)  -- Minimum 0.1 second delay
+            loopDelay = math.max(0.1, delayNum)
             
             task.wait(loopDelay)
         end
     end)
 end
 
--- Play Sound button click handler
 playSoundBtn.MouseButton1Click:Connect(function()
     if soundIdTextBox.Text == "" then return end
     
     fireAngelicChoir()
     
-    -- If loop is enabled and not already looping, start loop
     if loopEnabled and not soundLoopOn then
         soundLoopOn = true
         startSoundLoop()
     end
 end)
 
--- Loop button click handler
 loopBtn.MouseButton1Click:Connect(function()
     if soundIdTextBox.Text == "" then return end
     
     if soundLoopOn then
-        -- Stop loop
         soundLoopOn = false
         if soundLoopTask then
             task.cancel(soundLoopTask)
             soundLoopTask = nil
         end
-        loopBtn.BackgroundColor3 = Color3.fromRGB(220, 150, 200)  -- Soft pink
+        loopBtn.BackgroundColor3 = Color3.fromRGB(220, 150, 200)
     else
-        -- Start loop
         soundLoopOn = true
-        loopBtn.BackgroundColor3 = Color3.fromRGB(180, 100, 160)  -- Darker pink when active
+        loopBtn.BackgroundColor3 = Color3.fromRGB(180, 100, 160)
         startSoundLoop()
     end
 end)
 
--- Update delay when text changes
 delayTextBox:GetPropertyChangedSignal("Text"):Connect(function()
     local delayText = delayTextBox.Text
     local delayNum = tonumber(delayText)
@@ -1090,13 +1188,13 @@ delayTextBox:GetPropertyChangedSignal("Text"):Connect(function()
     if delayNum and delayNum >= 0.1 then
         loopDelay = delayNum
     else
-        delayTextBox.Text = "10"  -- Reset to default if invalid
+        delayTextBox.Text = "10"
         loopDelay = 10
     end
 end)
 
 ------------------------------------------------
--- NUKE AUDIO FUNCTION (NEW)
+-- NUKE AUDIO FUNCTION
 ------------------------------------------------
 local ATTEMPT_REPLICATION = false
 local REMOTE_NAME = "PlaySound"
@@ -1127,46 +1225,39 @@ local function startNukeAudioLoop()
         while nukeLoopOn do
             fireAllAudio()
             
-            -- Get current delay from text box
             local delayText = nukeDelayTextBox.Text
             local delayNum = tonumber(delayText) or 5
-            nukeLoopDelay = math.max(0.1, delayNum)  -- Minimum 0.1 second delay
+            nukeLoopDelay = math.max(0.1, delayNum)
             
             task.wait(nukeLoopDelay)
         end
     end)
 end
 
--- Nuke Audio button click handler
 nukeAudioBtn.MouseButton1Click:Connect(function()
     fireAllAudio()
     
-    -- If loop is enabled and not already looping, start loop
     if nukeLoopEnabled and not nukeLoopOn then
         nukeLoopOn = true
         startNukeAudioLoop()
     end
 end)
 
--- Nuke Loop button click handler
 nukeLoopBtn.MouseButton1Click:Connect(function()
     if nukeLoopOn then
-        -- Stop loop
         nukeLoopOn = false
         if nukeLoopTask then
             task.cancel(nukeLoopTask)
             nukeLoopTask = nil
         end
-        nukeLoopBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)  -- NEON RED
+        nukeLoopBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
     else
-        -- Start loop
         nukeLoopOn = true
-        nukeLoopBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)  -- Darker red when active
+        nukeLoopBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
         startNukeAudioLoop()
     end
 end)
 
--- Update nuke delay when text changes
 nukeDelayTextBox:GetPropertyChangedSignal("Text"):Connect(function()
     local delayText = nukeDelayTextBox.Text
     local delayNum = tonumber(delayText)
@@ -1174,13 +1265,13 @@ nukeDelayTextBox:GetPropertyChangedSignal("Text"):Connect(function()
     if delayNum and delayNum >= 0.1 then
         nukeLoopDelay = delayNum
     else
-        nukeDelayTextBox.Text = "5"  -- Reset to default if invalid
+        nukeDelayTextBox.Text = "5"
         nukeLoopDelay = 5
     end
 end)
 
 ------------------------------------------------
--- ANTI VOID FUNCTION (CONSTANT TELEPORT)
+-- ANTI VOID FUNCTION
 ------------------------------------------------
 local function toggleAntiVoid()
     antiVoidOn = not antiVoidOn
@@ -1189,7 +1280,6 @@ local function toggleAntiVoid()
         antiVoidToggle.Text = "Anti Void [ON]"
         antiVoidToggle.BackgroundColor3 = Color3.fromRGB(60,140,60)
         
-        -- Start anti void loop
         antiVoidLoop = RunService.Heartbeat:Connect(function()
             if not antiVoidOn then return end
             
@@ -1203,7 +1293,6 @@ local function toggleAntiVoid()
             local destroyHeight = Workspace.FallenPartsDestroyHeight
             local safetyHeight = destroyHeight + 50
             
-            -- If below or near void, teleport above
             if currentHeight < safetyHeight then
                 local newPos = Vector3.new(
                     hrp.Position.X,
@@ -1221,7 +1310,6 @@ local function toggleAntiVoid()
         antiVoidToggle.Text = "Anti Void [OFF]"
         antiVoidToggle.BackgroundColor3 = Color3.fromRGB(120,40,40)
         
-        -- Stop anti void loop
         if antiVoidLoop then
             antiVoidLoop:Disconnect()
             antiVoidLoop = nil
@@ -1236,7 +1324,7 @@ antiVoidToggle.MouseButton1Click:Connect(function()
 end)
 
 ------------------------------------------------
--- ANTI EXPLOITS FUNCTION WITH POSITION SAVING
+-- ANTI EXPLOITS FUNCTION
 ------------------------------------------------
 local function toggleAntiExploits()
     antiExploitsOn = not antiExploitsOn
@@ -1245,7 +1333,6 @@ local function toggleAntiExploits()
         antiExploitsToggle.Text = "Anti Exploits [ON]"
         antiExploitsToggle.BackgroundColor3 = Color3.fromRGB(60,140,60)
         
-        -- Save current position before activating
         local char = player.Character
         local root = char and char:FindFirstChild("HumanoidRootPart")
         if root then
@@ -1253,7 +1340,6 @@ local function toggleAntiExploits()
             print("Position saved for Anti Exploits")
         end
         
-        -- Function to remove gyro
         local function removeGyro()
             if player.Character then
                 for _, v in ipairs(player.Character:GetDescendants()) do
@@ -1266,7 +1352,6 @@ local function toggleAntiExploits()
         
         removeGyro()
         
-        -- Start random teleport loop
         antiExploitsConnection = RunService.RenderStepped:Connect(function()
             if not antiExploitsOn then return end
             
@@ -1274,7 +1359,6 @@ local function toggleAntiExploits()
             local root = char and char:FindFirstChild("HumanoidRootPart")
             
             if root then
-                -- Add BodyGyro for stabilization
                 if not root:FindFirstChild("EBG_VoidGyro") then
                     local bg = Instance.new("BodyGyro")
                     bg.Name = "EBG_VoidGyro"
@@ -1284,12 +1368,10 @@ local function toggleAntiExploits()
                     bg.Parent = root
                 end
                 
-                -- Generate random position
                 local rX = math.random(-1000000, 1000000)
                 local rY = math.random(10000, 50000)
                 local rZ = math.random(-1000000, 1000000)
                 
-                -- Teleport to random position
                 root.CFrame = CFrame.new(rX, rY, rZ)
                 root.Velocity = Vector3.zero
                 root.RotVelocity = Vector3.zero
@@ -1301,13 +1383,11 @@ local function toggleAntiExploits()
         antiExploitsToggle.Text = "Anti Exploits [OFF]"
         antiExploitsToggle.BackgroundColor3 = Color3.fromRGB(120,40,40)
         
-        -- Stop teleport loop
         if antiExploitsConnection then
             antiExploitsConnection:Disconnect()
             antiExploitsConnection = nil
         end
         
-        -- Remove gyro
         if player.Character then
             for _, v in ipairs(player.Character:GetDescendants()) do
                 if v.Name == "EBG_VoidGyro" then
@@ -1316,7 +1396,6 @@ local function toggleAntiExploits()
             end
         end
         
-        -- Teleport back to saved position
         if savedPosition then
             local char = player.Character
             local root = char and char:FindFirstChild("HumanoidRootPart")
@@ -1340,7 +1419,6 @@ end)
 ------------------------------------------------
 -- AUTOMATED FUNCTIONS
 ------------------------------------------------
--- Lightning Barrage Function
 local function startLightningBarrage()
     lightningBarrageLoop = task.spawn(function()
         while lightningBarrageOn do
@@ -1359,7 +1437,6 @@ local function startLightningBarrage()
     end)
 end
 
--- Orbital Strike Function
 local function startOrbitalStrike()
     orbitalStrikeLoop = task.spawn(function()
         while orbitalStrikeOn do
@@ -1377,7 +1454,6 @@ local function startOrbitalStrike()
     end)
 end
 
--- Angel Ult (Automated) Function
 local function startAngelUltAutomated()
     angelUltAutomatedLoop = task.spawn(function()
         while angelUltAutomatedOn do
@@ -1423,17 +1499,6 @@ end)
 ------------------------------------------------
 -- MISC FUNCTIONS
 ------------------------------------------------
-unlockBtn.MouseButton1Click:Connect(function()
-    remotes.DoClientMagic:FireServer("Darkness","Void of Terror")
-    remotes.DoMagic:InvokeServer("Darkness","Void of Terror",nil)
-    task.wait(0.1)
-    remotes.DoClientMagic:FireServer("Time","Temporal Trap")
-    remotes.DoMagic:InvokeServer("Time","Temporal Trap")
-    unlockBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
-    task.wait(0.5)
-    unlockBtn.BackgroundColor3 = Color3.fromRGB(45,45,45)
-end)
-
 antiAceBtn.MouseButton1Click:Connect(function()
     local ReverseSpeed = remotes:FindFirstChild("ReverseSpeed")
     
@@ -1453,7 +1518,7 @@ antiAceBtn.MouseButton1Click:Connect(function()
     end)
     
     antiAceBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
-    task.wait(0.5)
+    task.wait(0.1)
     antiAceBtn.BackgroundColor3 = Color3.fromRGB(45,45,45)
 end)
 
@@ -1464,7 +1529,7 @@ infStamBtn.MouseButton1Click:Connect(function()
         end
     end)
     infStamBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
-    task.wait(0.5)
+    task.wait(0.1)
     infStamBtn.BackgroundColor3 = Color3.fromRGB(45,45,45)
 end)
 
@@ -1498,11 +1563,10 @@ antiTPBtn.MouseButton1Click:Connect(function()
         end
     end)
     antiTPBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
-    task.wait(0.5)
+    task.wait(0.1)
     antiTPBtn.BackgroundColor3 = Color3.fromRGB(45,45,45)
 end)
 
--- Punch Aura toggle function
 local function togglePunchAura()
     punchAuraOn = not punchAuraOn
     
@@ -1560,7 +1624,6 @@ punchAuraToggle.MouseButton1Click:Connect(function()
     togglePunchAura()
 end)
 
--- Infinite Bullets toggle function
 local function toggleBullets()
     bulletsOn = not bulletsOn
     
@@ -1587,7 +1650,7 @@ local function fireBulletsOnce()
 end
 
 ------------------------------------------------
--- TAB SWITCHING (3 TABS)
+-- TAB SWITCHING
 ------------------------------------------------
 local function showTargetted()
     targettedScrollingFrame.Visible = true
@@ -1627,10 +1690,8 @@ showTargetted()
 local keybindsPopupOpen = false
 local keybindsPopup = nil
 
--- Function to create/show keybinds popup
 local function toggleKeybindsPopup()
     if keybindsPopupOpen then
-        -- Close popup
         if keybindsPopup then
             keybindsPopup:Destroy()
             keybindsPopup = nil
@@ -1639,7 +1700,6 @@ local function toggleKeybindsPopup()
         return
     end
     
-    -- Create popup
     keybindsPopupOpen = true
     keybindsPopup = Instance.new("Frame", frame)
     keybindsPopup.Size = UDim2.new(0, 200, 0, 180)
@@ -1649,7 +1709,6 @@ local function toggleKeybindsPopup()
     keybindsPopup.BorderSizePixel = 0
     Instance.new("UICorner", keybindsPopup)
     
-    -- Close button
     local closeBtn = Instance.new("TextButton", keybindsPopup)
     closeBtn.Size = UDim2.new(0, 20, 0, 20)
     closeBtn.Position = UDim2.new(1, -22, 0, 2)
@@ -1668,7 +1727,6 @@ local function toggleKeybindsPopup()
         keybindsPopupOpen = false
     end)
     
-    -- Title
     local popupTitle = Instance.new("TextLabel", keybindsPopup)
     popupTitle.Size = UDim2.new(1, -30, 0, 25)
     popupTitle.Position = UDim2.new(0, 10, 0, 2)
@@ -1679,7 +1737,6 @@ local function toggleKeybindsPopup()
     popupTitle.BackgroundTransparency = 1
     popupTitle.TextXAlignment = Enum.TextXAlignment.Left
     
-    -- Keybinds list
     local keybindsText = [[
 Blaze/Angel/Illu: V
 Nature Snipe: B
@@ -1703,7 +1760,6 @@ Unlock Ult: T
     keybindsLabel.TextYAlignment = Enum.TextYAlignment.Top
 end
 
--- Create keybinds button (darker tone)
 local keybindsBtn = Instance.new("TextButton", frame)
 keybindsBtn.Size = UDim2.new(0, 70, 0, 20)
 keybindsBtn.Position = UDim2.new(1, -75, 1, -25)
@@ -1711,7 +1767,7 @@ keybindsBtn.Text = "Keybinds"
 keybindsBtn.Font = Enum.Font.GothamBold
 keybindsBtn.TextSize = 11
 keybindsBtn.TextColor3 = Color3.new(1, 1, 1)
-keybindsBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)  -- Darker tone
+keybindsBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
 keybindsBtn.BackgroundTransparency = 0.2
 keybindsBtn.AutoButtonColor = false
 Instance.new("UICorner", keybindsBtn)
@@ -1720,7 +1776,6 @@ keybindsBtn.MouseButton1Click:Connect(function()
     toggleKeybindsPopup()
 end)
 
--- Made By text (moved to left side)
 local madeByText = Instance.new("TextLabel", frame)
 madeByText.Size = UDim2.new(0.5, 0, 0, 20)
 madeByText.Position = UDim2.new(0, 5, 1, -25)
