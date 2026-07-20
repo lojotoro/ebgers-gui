@@ -1,2087 +1,1747 @@
-------------------------------------------------
 -- SERVICES
-------------------------------------------------
-local Players = game:GetService("Players")
-local UserInputService = game:GetService("UserInputService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
-local RunService = game:GetService("RunService")
-local HttpService = game:GetService("HttpService")
-local CoreGui = game:GetService("CoreGui")
-local Lighting = game:GetService("Lighting")
+local P=game:GetService("Players")
+local UIS=game:GetService("UserInputService")
+local RS=game:GetService("ReplicatedStorage")
+local WS=game:GetService("Workspace")
+local RUS=game:GetService("RunService")
+local LS=game:GetService("Lighting")
+local plr=P.LocalPlayer
+local remotes=RS:WaitForChild("Remotes")
+local cam=WS.CurrentCamera
+local mouse=plr:GetMouse()
 
-------------------------------------------------
--- PLAYER
-------------------------------------------------
-local player = Players.LocalPlayer
-local remotes = ReplicatedStorage:WaitForChild("Remotes")
-local camera = Workspace.CurrentCamera
-local mouse = player:GetMouse()
-
-------------------------------------------------
 -- GUI
-------------------------------------------------
-local gui = Instance.new("ScreenGui")
-gui.Name = "CombatGui"
-gui.ResetOnSpawn = false
-gui.Parent = player:WaitForChild("PlayerGui")
+local gui=Instance.new("ScreenGui")
+gui.Name="CombatGui"
+gui.ResetOnSpawn=false
+gui.Parent=plr:WaitForChild("PlayerGui")
 
-local frame = Instance.new("Frame", gui)
-frame.Size = UDim2.new(0, 280, 0, 370)
-frame.Position = UDim2.new(1, -300, 0.5, -185)
-frame.BackgroundColor3 = Color3.fromRGB(30,30,30)
-frame.BackgroundTransparency = 0.35
-frame.Active = true
-frame.Draggable = true
-Instance.new("UICorner", frame)
+-- MAIN FRAME
+local frame=Instance.new("Frame",gui)
+frame.Size=UDim2.new(0,280,0,390)
+frame.Position=UDim2.new(1,-300,0.5,-195)
+frame.BackgroundColor3=Color3.fromRGB(255,255,255)
+frame.BackgroundTransparency=0.92
+frame.Active=true
+frame.Draggable=true
+Instance.new("UICorner",frame).CornerRadius=UDim.new(0,12)
+
+-- SOFT NEON WHITE GLOW (3 layers)
+local glow1=Instance.new("Frame",frame)
+glow1.Size=UDim2.new(1,20,1,20)
+glow1.Position=UDim2.new(0,-10,0,-10)
+glow1.BackgroundColor3=Color3.fromRGB(255,255,255)
+glow1.BackgroundTransparency=0.85
+glow1.BorderSizePixel=0
+Instance.new("UICorner",glow1).CornerRadius=UDim.new(0,20)
+
+local glow2=Instance.new("Frame",frame)
+glow2.Size=UDim2.new(1,12,1,12)
+glow2.Position=UDim2.new(0,-6,0,-6)
+glow2.BackgroundColor3=Color3.fromRGB(255,255,255)
+glow2.BackgroundTransparency=0.7
+glow2.BorderSizePixel=0
+Instance.new("UICorner",glow2).CornerRadius=UDim.new(0,16)
+
+local glow3=Instance.new("Frame",frame)
+glow3.Size=UDim2.new(1,6,1,6)
+glow3.Position=UDim2.new(0,-3,0,-3)
+glow3.BackgroundColor3=Color3.fromRGB(255,255,255)
+glow3.BackgroundTransparency=0.5
+glow3.BorderSizePixel=0
+Instance.new("UICorner",glow3).CornerRadius=UDim.new(0,14)
+
+-- DECORATIVE SYMBOLS
+local symbols={}
+local function decoBG(x,y,char,size,rot)
+local l=Instance.new("TextLabel",frame)
+l.Size=UDim2.new(0,size or 50,0,size or 50)
+l.Position=UDim2.new(x,0,y,0)
+l.Text=char
+l.Font=Enum.Font.GothamBold
+l.TextSize=size or 50
+l.TextColor3=Color3.fromRGB(255,255,255)
+l.TextTransparency=0.12
+l.BackgroundTransparency=1
+l.TextXAlignment=Enum.TextXAlignment.Center
+l.TextYAlignment=Enum.TextYAlignment.Center
+l.ZIndex=0
+l.Rotation=rot or 0
+table.insert(symbols,l)
+return l
+end
+decoBG(0.15,0.08,"★",45,15)decoBG(0.85,0.12,"♡",50,-10)decoBG(0.10,0.88,"❀",45,5)decoBG(0.88,0.85,"★",50,-15)
+decoBG(0.30,0.25,"♡",35,20)decoBG(0.70,0.30,"❀",40,-20)decoBG(0.25,0.70,"★",35,12)decoBG(0.75,0.75,"♡",38,-8)
+decoBG(0.50,0.50,"❀",55,0)decoBG(0.45,0.15,"★",30,8)decoBG(0.55,0.85,"♡",32,-12)decoBG(0.15,0.50,"❀",40,-5)decoBG(0.85,0.50,"★",42,10)
+
+local function updateSymbolsVisibility(visible)
+for _,sym in ipairs(symbols)do sym.Visible=visible end
+end
 
 -- TITLE WITH MINIMIZE BUTTON
-local titleBar = Instance.new("Frame", frame)
-titleBar.Size = UDim2.new(1, 0, 0, 28)
-titleBar.BackgroundTransparency = 1
+local tb=Instance.new("Frame",frame)
+tb.Size=UDim2.new(1,0,0,40)
+tb.BackgroundColor3=Color3.fromRGB(255,255,255)
+tb.BackgroundTransparency=0.85
+Instance.new("UICorner",tb).CornerRadius=UDim.new(0,12)
+tb.ZIndex=5
 
--- CENTERED TITLE
-local title = Instance.new("TextLabel", titleBar)
-title.Size = UDim2.new(1, 0, 1, 0)
-title.Position = UDim2.new(0, 0, 0, 0)
-title.Text = "ebgers gui"
-title.Font = Enum.Font.GothamBold
-title.TextSize = 14
-title.TextColor3 = Color3.new(1,1,1)
-title.BackgroundTransparency = 1
-title.TextXAlignment = Enum.TextXAlignment.Center
+local title=Instance.new("TextLabel",tb)
+title.Size=UDim2.new(1,0,1,0)
+title.Position=UDim2.new(0,0,0,0)
+title.Text="ebgers gui\n(˶˃ ᵕ ˂˶)"
+title.Font=Enum.Font.GothamBold
+title.TextSize=14
+title.TextColor3=Color3.fromRGB(255,255,255)
+title.BackgroundTransparency=1
+title.TextXAlignment=Enum.TextXAlignment.Center
+title.TextYAlignment=Enum.TextYAlignment.Center
+title.TextStrokeColor3=Color3.fromRGB(0,0,0)
+title.TextStrokeTransparency=0.4
+title.ZIndex=10
 
--- MINIMIZE BUTTON
-local minimizeBtn = Instance.new("TextButton", titleBar)
-minimizeBtn.Size = UDim2.new(0, 25, 0, 25)
-minimizeBtn.Position = UDim2.new(1, -27, 0, 1)
-minimizeBtn.Text = "-"
-minimizeBtn.Font = Enum.Font.GothamBold
-minimizeBtn.TextSize = 18
-minimizeBtn.TextColor3 = Color3.new(1,1,1)
-minimizeBtn.BackgroundColor3 = Color3.fromRGB(60,60,60)
-minimizeBtn.BackgroundTransparency = 0.1
-minimizeBtn.AutoButtonColor = false
-Instance.new("UICorner", minimizeBtn)
+local minBtn=Instance.new("TextButton",tb)
+minBtn.Size=UDim2.new(0,25,0,25)
+minBtn.Position=UDim2.new(1,-27,0,7)
+minBtn.Text="−"
+minBtn.Font=Enum.Font.GothamBold
+minBtn.TextSize=18
+minBtn.TextColor3=Color3.fromRGB(255,255,255)
+minBtn.BackgroundColor3=Color3.fromRGB(255,255,255)
+minBtn.BackgroundTransparency=0.85
+minBtn.AutoButtonColor=false
+Instance.new("UICorner",minBtn).CornerRadius=UDim.new(0,4)
+minBtn.TextStrokeColor3=Color3.fromRGB(0,0,0)
+minBtn.TextStrokeTransparency=0.3
+minBtn.ZIndex=10
 
--- MAIN CONTENT (everything below title)
-local mainContent = Instance.new("Frame", frame)
-mainContent.Size = UDim2.new(1, 0, 1, -60)
-mainContent.Position = UDim2.new(0, 0, 0, 28)
-mainContent.BackgroundTransparency = 1
+-- MAIN CONTENT
+local mc=Instance.new("Frame",frame)
+mc.Size=UDim2.new(1,0,1,-72)
+mc.Position=UDim2.new(0,0,0,40)
+mc.BackgroundTransparency=1
+mc.ZIndex=5
 
--- Minimize state
-local isMinimized = false
-local originalSize = frame.Size
-local minimizedSize = UDim2.new(0, 280, 0, 28)
+local isMin=false
+local oSize=frame.Size
+local mSize=UDim2.new(0,280,0,40)
 
-------------------------------------------------
--- TABS (3 TABS: 33% EACH)
-------------------------------------------------
-local tabTargetted = Instance.new("TextButton", mainContent)
-tabTargetted.Size = UDim2.new(0.33, -2, 0, 26)
-tabTargetted.Position = UDim2.new(0, 2, 0, 2)
-tabTargetted.Text = "Targetted"
-tabTargetted.Font = Enum.Font.GothamBold
-tabTargetted.TextSize = 13
-tabTargetted.TextColor3 = Color3.new(1,1,1)
-tabTargetted.BackgroundColor3 = Color3.fromRGB(60,60,60)
-Instance.new("UICorner", tabTargetted)
+-- TAB CREATOR (4 TABS: 25% each, smaller text)
+local function tab(txt,x)
+local b=Instance.new("TextButton",mc)
+b.Size=UDim2.new(0.25,-2,0,26)
+b.Position=UDim2.new(x,0,0,2)
+b.Text=txt
+b.Font=Enum.Font.GothamBold
+b.TextSize=11
+b.TextColor3=Color3.fromRGB(255,255,255)
+b.BackgroundColor3=Color3.fromRGB(30,30,30)
+b.BackgroundTransparency=0.4
+Instance.new("UICorner",b).CornerRadius=UDim.new(0,6)
+b.TextStrokeColor3=Color3.fromRGB(0,0,0)
+b.TextStrokeTransparency=0.3
+b.ZIndex=10
+return b
+end
+tTab=tab("Targetted",0)
+iTab=tab("Interact",0.25)
+aTab=tab("Automated",0.5)
+mTab=tab("Misc",0.75)
 
-local tabAutomated = Instance.new("TextButton", mainContent)
-tabAutomated.Size = UDim2.new(0.33, -2, 0, 26)
-tabAutomated.Position = UDim2.new(0.33, 0, 0, 2)
-tabAutomated.Text = "Automated"
-tabAutomated.Font = Enum.Font.GothamBold
-tabAutomated.TextSize = 13
-tabAutomated.TextColor3 = Color3.new(1,1,1)
-tabAutomated.BackgroundColor3 = Color3.fromRGB(40,40,40)
-Instance.new("UICorner", tabAutomated)
+local function sf(p)
+local s=Instance.new("ScrollingFrame",p)
+s.Size=UDim2.new(1,-10,1,-40)
+s.Position=UDim2.new(0,5,0,34)
+s.BackgroundTransparency=1
+s.ScrollBarThickness=6
+s.ScrollBarImageColor3=Color3.fromRGB(255,255,255)
+s.ScrollBarImageTransparency=0.7
+s.CanvasSize=UDim2.new(0,0,0,0)
+s.ScrollingDirection=Enum.ScrollingDirection.Y
+s.VerticalScrollBarInset=Enum.ScrollBarInset.ScrollBar
+s.BorderSizePixel=0
+s.AutomaticCanvasSize=Enum.AutomaticSize.Y
+s.ZIndex=5
+return s
+end
+tS=sf(mc)
+iS=sf(mc)
+iS.Visible=false
+aS=sf(mc)
+aS.Visible=false
+mS=sf(mc)
+mS.Visible=false
 
-local tabMisc = Instance.new("TextButton", mainContent)
-tabMisc.Size = UDim2.new(0.33, -2, 0, 26)
-tabMisc.Position = UDim2.new(0.66, 0, 0, 2)
-tabMisc.Text = "Misc"
-tabMisc.Font = Enum.Font.GothamBold
-tabMisc.TextSize = 13
-tabMisc.TextColor3 = Color3.new(1,1,1)
-tabMisc.BackgroundColor3 = Color3.fromRGB(40,40,40)
-Instance.new("UICorner", tabMisc)
+local yPos=0
+local function ny(o)yPos=yPos+(o or 30)return yPos-(o or 30)end
+local function ry()yPos=0 end
 
--- Tab active colors
-local activeTabColor = Color3.fromRGB(80, 120, 220)
-local inactiveTabColor = Color3.fromRGB(40,40,40)
-
-------------------------------------------------
--- SCROLLING CONTAINERS SYSTEM
-------------------------------------------------
-local function createScrollableFrame(parent)
-    local scrollingFrame = Instance.new("ScrollingFrame", parent)
-    scrollingFrame.Size = UDim2.new(1, -10, 1, -40)
-    scrollingFrame.Position = UDim2.new(0, 5, 0, 34)
-    scrollingFrame.BackgroundTransparency = 1
-    scrollingFrame.ScrollBarThickness = 8
-    scrollingFrame.ScrollBarImageColor3 = Color3.fromRGB(120, 120, 120)
-    scrollingFrame.ScrollBarImageTransparency = 0.5
-    scrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
-    scrollingFrame.ScrollingDirection = Enum.ScrollingDirection.Y
-    scrollingFrame.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
-    scrollingFrame.BorderSizePixel = 0
-    scrollingFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
-    
-    return scrollingFrame
+-- BUTTON CREATOR
+local function mt(p,t)
+local y=ny(30)
+local b=Instance.new("TextButton",p)
+b.Size=UDim2.new(1,-10,0,26)
+b.Position=UDim2.new(0,5,0,y)
+b.Text=t.." [OFF]"
+b.Font=Enum.Font.GothamBold
+b.TextSize=14
+b.TextColor3=Color3.fromRGB(255,255,255)
+b.BackgroundColor3=Color3.fromRGB(30,30,30)
+b.BackgroundTransparency=0.85
+Instance.new("UICorner",b).CornerRadius=UDim.new(0,6)
+b.TextStrokeColor3=Color3.fromRGB(0,0,0)
+b.TextStrokeTransparency=0.2
+b.ZIndex=10
+return b
 end
 
-------------------------------------------------
--- CREATE SCROLLABLE FRAMES FOR EACH TAB
-------------------------------------------------
-local targettedScrollingFrame = createScrollableFrame(mainContent)
-local automatedScrollingFrame = createScrollableFrame(mainContent)
-automatedScrollingFrame.Visible = false
-local miscScrollingFrame = createScrollableFrame(mainContent)
-miscScrollingFrame.Visible = false
-
-------------------------------------------------
--- HELPERS
-------------------------------------------------
-local yPos = 0
-local function nextY(offset)
-    yPos = yPos + (offset or 30)
-    return yPos - (offset or 30)
+local function ma(p,t)
+local y=ny(30)
+local b=Instance.new("TextButton",p)
+b.Size=UDim2.new(1,-10,0,26)
+b.Position=UDim2.new(0,5,0,y)
+b.Text=t
+b.Font=Enum.Font.GothamBold
+b.TextSize=14
+b.TextColor3=Color3.fromRGB(255,255,255)
+b.BackgroundColor3=Color3.fromRGB(30,30,30)
+b.BackgroundTransparency=0.85
+Instance.new("UICorner",b).CornerRadius=UDim.new(0,6)
+b.TextStrokeColor3=Color3.fromRGB(0,0,0)
+b.TextStrokeTransparency=0.2
+b.ZIndex=10
+return b
 end
 
-local function resetY()
-    yPos = 0
+-- TEXT BOX CREATOR
+local tName=""
+local syncing=false
+
+local function tbX(p)
+local y=ny(30)
+local c=Instance.new("Frame",p)
+c.Size=UDim2.new(1,-10,0,26)
+c.Position=UDim2.new(0,5,0,y)
+c.BackgroundTransparency=1
+c.ZIndex=10
+local x=Instance.new("TextButton",c)
+x.Size=UDim2.new(0,26,0,26)
+x.Text="X"
+x.Font=Enum.Font.GothamBold
+x.TextSize=18
+x.TextColor3=Color3.fromRGB(255,255,255)
+x.BackgroundColor3=Color3.fromRGB(200,60,60)
+x.BackgroundTransparency=0.4
+x.AutoButtonColor=false
+Instance.new("UICorner",x).CornerRadius=UDim.new(0,4)
+x.TextStrokeColor3=Color3.fromRGB(0,0,0)
+x.TextStrokeTransparency=0.3
+x.ZIndex=10
+local b=Instance.new("TextBox",c)
+b.Size=UDim2.new(1,-30,1,0)
+b.Position=UDim2.new(0,30,0,0)
+b.Font=Enum.Font.Gotham
+b.TextSize=13
+b.BackgroundColor3=Color3.fromRGB(20,20,20)
+b.BackgroundTransparency=0.6
+b.TextColor3=Color3.fromRGB(255,255,255)
+b.ClearTextOnFocus=false
+b.PlaceholderText=""
+b.Text=""
+Instance.new("UICorner",b).CornerRadius=UDim.new(0,4)
+b.TextStrokeColor3=Color3.fromRGB(0,0,0)
+b.TextStrokeTransparency=0.2
+b.ZIndex=10
+return b,x
 end
 
-local function makeToggle(parent, text)
-    local y = nextY(30)
-    local b = Instance.new("TextButton", parent)
-    b.Size = UDim2.new(1, -10, 0, 26)
-    b.Position = UDim2.new(0, 5, 0, y)
-    b.Text = text .. " [OFF]"
-    b.Font = Enum.Font.GothamBold
-    b.TextSize = 14
-    b.TextColor3 = Color3.new(1,1,1)
-    b.BackgroundColor3 = Color3.fromRGB(120,40,40)
-    b.BackgroundTransparency = 0.1
-    Instance.new("UICorner", b)
-    return b
+-- TARGETTED TAB
+ry()
+bTog=mt(tS,"Instant Blaze")
+nTog=mt(tS,"Nature Snipe")
+aTog=mt(tS,"Angel Ult")
+iTog=mt(tS,"Illusion Teleport")
+
+local y=ny(30)
+local iF=Instance.new("Frame",tS)
+iF.Size=UDim2.new(1,-10,0,26)
+iF.Position=UDim2.new(0,5,0,y)
+iF.BackgroundTransparency=1
+iF.ZIndex=10
+
+local body=Instance.new("TextButton",iF)
+body.Size=UDim2.new(0.5,-2,1,0)
+body.Text="To Body"
+body.BackgroundColor3=Color3.fromRGB(30,30,30)
+body.BackgroundTransparency=0.85
+body.Font=Enum.Font.GothamBold
+body.TextSize=13
+body.TextColor3=Color3.fromRGB(255,255,255)
+Instance.new("UICorner",body).CornerRadius=UDim.new(0,4)
+body.TextStrokeColor3=Color3.fromRGB(0,0,0)
+body.TextStrokeTransparency=0.2
+body.ZIndex=10
+
+local heaven=Instance.new("TextButton",iF)
+heaven.Size=UDim2.new(0.5,-2,1,0)
+heaven.Position=UDim2.new(0.5,0,0,0)
+heaven.Text="To Heaven"
+heaven.BackgroundColor3=Color3.fromRGB(30,30,30)
+heaven.BackgroundTransparency=0.85
+heaven.Font=Enum.Font.GothamBold
+heaven.TextSize=13
+heaven.TextColor3=Color3.fromRGB(255,255,255)
+Instance.new("UICorner",heaven).CornerRadius=UDim.new(0,4)
+heaven.TextStrokeColor3=Color3.fromRGB(0,0,0)
+heaven.TextStrokeTransparency=0.2
+heaven.ZIndex=10
+
+local iMode="Body"
+body.MouseButton1Click:Connect(function()iMode="Body"body.BackgroundColor3=Color3.fromRGB(30,30,30)body.BackgroundTransparency=0.3 heaven.BackgroundColor3=Color3.fromRGB(30,30,30)heaven.BackgroundTransparency=0.85 end)
+heaven.MouseButton1Click:Connect(function()iMode="Heaven"body.BackgroundColor3=Color3.fromRGB(30,30,30)body.BackgroundTransparency=0.85 heaven.BackgroundColor3=Color3.fromRGB(30,30,30)heaven.BackgroundTransparency=0.3 end)
+
+tBox,tX=tbX(tS)
+afTog=mt(tS,"Angel Fling")
+sbTog=mt(tS,"Solar Blast")
+grTog=mt(tS,"Genesis Ray")
+ssTog=mt(tS,"Solar Ult Stun")
+iaTog=mt(tS,"Inf Time AoE")
+
+local sp=Instance.new("Frame",tS)
+sp.Size=UDim2.new(1,-10,0,20)
+sp.Position=UDim2.new(0,5,0,ny(30))
+sp.BackgroundTransparency=1
+sp.ZIndex=5
+
+-- INTERACTIONS TAB
+ry()
+bfToggle=mt(iS,"Block Fireballs")
+bfToggle.BackgroundColor3=Color3.fromRGB(30,30,30)
+bfToggle.BackgroundTransparency=0.85
+bfToggle.TextColor3=Color3.fromRGB(255,255,255)
+
+nbToggle=mt(iS,"Nightmare Blast Ride")
+nbToggle.BackgroundColor3=Color3.fromRGB(30,30,30)
+nbToggle.BackgroundTransparency=0.85
+nbToggle.TextColor3=Color3.fromRGB(255,255,255)
+
+pbToggle=mt(iS,"Ride Plasma Bullets")
+pbToggle.BackgroundColor3=Color3.fromRGB(30,30,30)
+pbToggle.BackgroundTransparency=0.85
+pbToggle.TextColor3=Color3.fromRGB(255,255,255)
+
+local sp2=Instance.new("Frame",iS)
+sp2.Size=UDim2.new(1,-10,0,20)
+sp2.Position=UDim2.new(0,5,0,ny(30))
+sp2.BackgroundTransparency=1
+sp2.ZIndex=5
+
+-- AUTOMATED TAB
+ry()
+lbTog=mt(aS,"Lightning Barrage")
+osTog=mt(aS,"Orbital Strike")
+cdTog=mt(aS,"Crystal Dispersion")
+aaTog=mt(aS,"Angel Ult")
+rcTog=mt(aS,"Reset Character")
+uuTog=mt(aS,"Unlock Ultimate")
+aBox,aX=tbX(aS)
+kaTog=mt(aS,"Kill All Loop")
+kaTog.BackgroundColor3=Color3.fromRGB(30,30,30)
+kaTog.BackgroundTransparency=0.85
+kaTog.TextColor3=Color3.fromRGB(255,255,255)
+
+-- MISC TAB
+ry()
+-- RENEW MANA
+rmTog=Instance.new("TextButton",mS)
+rmTog.Size=UDim2.new(1,-10,0,26)
+rmTog.Position=UDim2.new(0,5,0,ny(30))
+rmTog.Text="Renew Mana [OFF]"
+rmTog.Font=Enum.Font.GothamBold
+rmTog.TextSize=14
+rmTog.TextColor3=Color3.fromRGB(255,255,255)
+rmTog.BackgroundColor3=Color3.fromRGB(30,30,30)
+rmTog.BackgroundTransparency=0.85
+Instance.new("UICorner",rmTog).CornerRadius=UDim.new(0,6)
+rmTog.TextStrokeColor3=Color3.fromRGB(0,0,0)
+rmTog.TextStrokeTransparency=0.2
+rmTog.ZIndex=10
+
+-- CONSTANT MANA LOOP
+cmTog=Instance.new("TextButton",mS)
+cmTog.Size=UDim2.new(1,-10,0,26)
+cmTog.Position=UDim2.new(0,5,0,ny(30))
+cmTog.Text="Constant Mana Loop [OFF]"
+cmTog.Font=Enum.Font.GothamBold
+cmTog.TextSize=14
+cmTog.TextColor3=Color3.fromRGB(255,255,255)
+cmTog.BackgroundColor3=Color3.fromRGB(30,30,30)
+cmTog.BackgroundTransparency=0.85
+Instance.new("UICorner",cmTog).CornerRadius=UDim.new(0,6)
+cmTog.TextStrokeColor3=Color3.fromRGB(0,0,0)
+cmTog.TextStrokeTransparency=0.2
+cmTog.ZIndex=10
+
+abBtn=ma(mS,"Anti Blindness")
+aaBtn=ma(mS,"Anti Ace")
+isBtn=ma(mS,"Infinite Stamina")
+
+atpTog=Instance.new("TextButton",mS)
+atpTog.Size=UDim2.new(1,-10,0,26)
+atpTog.Position=UDim2.new(0,5,0,ny(30))
+atpTog.Text="Anti Tech-TP [OFF]"
+atpTog.Font=Enum.Font.GothamBold
+atpTog.TextSize=14
+atpTog.TextColor3=Color3.fromRGB(255,255,255)
+atpTog.BackgroundColor3=Color3.fromRGB(30,30,30)
+atpTog.BackgroundTransparency=0.85
+Instance.new("UICorner",atpTog).CornerRadius=UDim.new(0,6)
+atpTog.TextStrokeColor3=Color3.fromRGB(0,0,0)
+atpTog.TextStrokeTransparency=0.2
+atpTog.ZIndex=10
+
+avTog=mt(mS,"Anti Void")
+paTog=mt(mS,"Punch Aura")
+ibTog=mt(mS,"Infinite Bullets")
+aeTog=mt(mS,"Anti Exploits")
+
+psBtn=Instance.new("TextButton",mS)
+psBtn.Size=UDim2.new(1,-10,0,26)
+psBtn.Position=UDim2.new(0,5,0,ny(30))
+psBtn.Text="Play Sound"
+psBtn.Font=Enum.Font.GothamBold
+psBtn.TextSize=14
+psBtn.TextColor3=Color3.fromRGB(255,255,255)
+psBtn.BackgroundColor3=Color3.fromRGB(30,30,30)
+psBtn.BackgroundTransparency=0.85
+Instance.new("UICorner",psBtn).CornerRadius=UDim.new(0,6)
+psBtn.TextStrokeColor3=Color3.fromRGB(0,0,0)
+psBtn.TextStrokeTransparency=0.2
+psBtn.ZIndex=10
+
+sc=Instance.new("Frame",mS)
+sc.Size=UDim2.new(1,-10,0,26)
+sc.Position=UDim2.new(0,5,0,ny(30))
+sc.BackgroundTransparency=1
+sc.ZIndex=10
+
+local sx=Instance.new("TextButton",sc)
+sx.Size=UDim2.new(0,26,0,26)
+sx.Text="X"
+sx.Font=Enum.Font.GothamBold
+sx.TextSize=18
+sx.TextColor3=Color3.fromRGB(255,255,255)
+sx.BackgroundColor3=Color3.fromRGB(200,60,60)
+sx.BackgroundTransparency=0.4
+sx.AutoButtonColor=false
+Instance.new("UICorner",sx).CornerRadius=UDim.new(0,4)
+sx.TextStrokeColor3=Color3.fromRGB(0,0,0)
+sx.TextStrokeTransparency=0.3
+sx.ZIndex=10
+
+sBox=Instance.new("TextBox",sc)
+sBox.Size=UDim2.new(1,-30,1,0)
+sBox.Position=UDim2.new(0,30,0,0)
+sBox.Font=Enum.Font.Gotham
+sBox.TextSize=13
+sBox.BackgroundColor3=Color3.fromRGB(20,20,20)
+sBox.BackgroundTransparency=0.6
+sBox.TextColor3=Color3.fromRGB(255,255,255)
+sBox.ClearTextOnFocus=false
+sBox.PlaceholderText="rbxassetid://"
+sBox.Text=""
+Instance.new("UICorner",sBox).CornerRadius=UDim.new(0,4)
+sBox.TextStrokeColor3=Color3.fromRGB(0,0,0)
+sBox.TextStrokeTransparency=0.2
+sBox.ZIndex=10
+
+-- LOOP CONTROLS
+local lc=Instance.new("Frame",mS)
+lc.Size=UDim2.new(1,-10,0,26)
+lc.Position=UDim2.new(0,5,0,ny(30))
+lc.BackgroundTransparency=1
+lc.ZIndex=10
+
+local lBtn=Instance.new("TextButton",lc)
+lBtn.Size=UDim2.new(0,60,1,0)
+lBtn.Text="Loop"
+lBtn.Font=Enum.Font.GothamBold
+lBtn.TextSize=13
+lBtn.TextColor3=Color3.fromRGB(255,255,255)
+lBtn.BackgroundColor3=Color3.fromRGB(30,30,30)
+lBtn.BackgroundTransparency=0.85
+Instance.new("UICorner",lBtn).CornerRadius=UDim.new(0,4)
+lBtn.TextStrokeColor3=Color3.fromRGB(0,0,0)
+lBtn.TextStrokeTransparency=0.2
+lBtn.ZIndex=10
+
+local yn=Instance.new("Frame",lc)
+yn.Size=UDim2.new(0,70,1,0)
+yn.Position=UDim2.new(0,65,0,0)
+yn.BackgroundTransparency=1
+yn.ZIndex=10
+
+local yes=Instance.new("TextButton",yn)
+yes.Size=UDim2.new(0.5,-2,1,0)
+yes.Text="Yes"
+yes.Font=Enum.Font.GothamBold
+yes.TextSize=12
+yes.TextColor3=Color3.fromRGB(255,255,255)
+yes.BackgroundColor3=Color3.fromRGB(30,30,30)
+yes.BackgroundTransparency=0.85
+Instance.new("UICorner",yes).CornerRadius=UDim.new(0,4)
+yes.TextStrokeColor3=Color3.fromRGB(0,0,0)
+yes.TextStrokeTransparency=0.2
+yes.ZIndex=10
+
+local no=Instance.new("TextButton",yn)
+no.Size=UDim2.new(0.5,-2,1,0)
+no.Position=UDim2.new(0.5,0,0,0)
+no.Text="No"
+no.Font=Enum.Font.GothamBold
+no.TextSize=12
+no.TextColor3=Color3.fromRGB(255,255,255)
+no.BackgroundColor3=Color3.fromRGB(30,30,30)
+no.BackgroundTransparency=0.85
+Instance.new("UICorner",no).CornerRadius=UDim.new(0,4)
+no.TextStrokeColor3=Color3.fromRGB(0,0,0)
+no.TextStrokeTransparency=0.2
+no.ZIndex=10
+
+local dB=Instance.new("TextBox",lc)
+dB.Size=UDim2.new(0,50,1,0)
+dB.Position=UDim2.new(1,-55,0,0)
+dB.Font=Enum.Font.Gotham
+dB.TextSize=12
+dB.BackgroundColor3=Color3.fromRGB(20,20,20)
+dB.BackgroundTransparency=0.6
+dB.TextColor3=Color3.fromRGB(255,255,255)
+dB.ClearTextOnFocus=false
+dB.PlaceholderText="10"
+dB.Text="10"
+Instance.new("UICorner",dB).CornerRadius=UDim.new(0,4)
+dB.TextStrokeColor3=Color3.fromRGB(0,0,0)
+dB.TextStrokeTransparency=0.2
+dB.ZIndex=10
+
+local dL=Instance.new("TextLabel",lc)
+dL.Size=UDim2.new(0,45,1,0)
+dL.Position=UDim2.new(1,-105,0,0)
+dL.Text="Delay:"
+dL.Font=Enum.Font.Gotham
+dL.TextSize=12
+dL.TextColor3=Color3.fromRGB(255,255,255)
+dL.BackgroundColor3=Color3.fromRGB(20,20,20)
+dL.BackgroundTransparency=0.6
+dL.TextXAlignment=Enum.TextXAlignment.Right
+dL.TextStrokeColor3=Color3.fromRGB(0,0,0)
+dL.TextStrokeTransparency=0.2
+Instance.new("UICorner",dL).CornerRadius=UDim.new(0,4)
+dL.ZIndex=10
+
+-- NUKE AUDIO - NEON YELLOW
+local naBtn=Instance.new("TextButton",mS)
+naBtn.Size=UDim2.new(1,-10,0,26)
+naBtn.Position=UDim2.new(0,5,0,ny(30))
+naBtn.Text="Nuke Audio"
+naBtn.Font=Enum.Font.GothamBold
+naBtn.TextSize=14
+naBtn.TextColor3=Color3.fromRGB(0,0,0)
+naBtn.BackgroundColor3=Color3.fromRGB(255,255,0)
+naBtn.BackgroundTransparency=0
+naBtn.AutoButtonColor=false
+Instance.new("UICorner",naBtn).CornerRadius=UDim.new(0,6)
+naBtn.TextStrokeColor3=Color3.fromRGB(0,0,0)
+naBtn.TextStrokeTransparency=0.3
+naBtn.ZIndex=10
+
+local ng1=Instance.new("Frame",naBtn)
+ng1.Size=UDim2.new(1,4,1,4)
+ng1.Position=UDim2.new(0,-2,0,-2)
+ng1.BackgroundColor3=Color3.fromRGB(255,255,0)
+ng1.BackgroundTransparency=0.5
+ng1.BorderSizePixel=0
+Instance.new("UICorner",ng1).CornerRadius=UDim.new(0,8)
+ng1.ZIndex=9
+
+local ng2=Instance.new("Frame",naBtn)
+ng2.Size=UDim2.new(1,8,1,8)
+ng2.Position=UDim2.new(0,-4,0,-4)
+ng2.BackgroundColor3=Color3.fromRGB(255,255,0)
+ng2.BackgroundTransparency=0.7
+ng2.BorderSizePixel=0
+Instance.new("UICorner",ng2).CornerRadius=UDim.new(0,10)
+ng2.ZIndex=8
+
+local nlc=Instance.new("Frame",mS)
+nlc.Size=UDim2.new(1,-10,0,26)
+nlc.Position=UDim2.new(0,5,0,ny(30))
+nlc.BackgroundTransparency=1
+nlc.ZIndex=10
+
+local nlBtn=Instance.new("TextButton",nlc)
+nlBtn.Size=UDim2.new(0,60,1,0)
+nlBtn.Text="Loop"
+nlBtn.Font=Enum.Font.GothamBold
+nlBtn.TextSize=13
+nlBtn.TextColor3=Color3.fromRGB(0,0,0)
+nlBtn.BackgroundColor3=Color3.fromRGB(255,255,0)
+nlBtn.BackgroundTransparency=0
+nlBtn.AutoButtonColor=false
+Instance.new("UICorner",nlBtn).CornerRadius=UDim.new(0,4)
+nlBtn.TextStrokeColor3=Color3.fromRGB(0,0,0)
+nlBtn.TextStrokeTransparency=0.3
+nlBtn.ZIndex=10
+
+local lg1=Instance.new("Frame",nlBtn)
+lg1.Size=UDim2.new(1,4,1,4)
+lg1.Position=UDim2.new(0,-2,0,-2)
+lg1.BackgroundColor3=Color3.fromRGB(255,255,0)
+lg1.BackgroundTransparency=0.5
+lg1.BorderSizePixel=0
+Instance.new("UICorner",lg1).CornerRadius=UDim.new(0,6)
+lg1.ZIndex=9
+
+local lg2=Instance.new("Frame",nlBtn)
+lg2.Size=UDim2.new(1,8,1,8)
+lg2.Position=UDim2.new(0,-4,0,-4)
+lg2.BackgroundColor3=Color3.fromRGB(255,255,0)
+lg2.BackgroundTransparency=0.7
+lg2.BorderSizePixel=0
+Instance.new("UICorner",lg2).CornerRadius=UDim.new(0,8)
+lg2.ZIndex=8
+
+local nyn=Instance.new("Frame",nlc)
+nyn.Size=UDim2.new(0,70,1,0)
+nyn.Position=UDim2.new(0,65,0,0)
+nyn.BackgroundTransparency=1
+nyn.ZIndex=10
+
+local nyes=Instance.new("TextButton",nyn)
+nyes.Size=UDim2.new(0.5,-2,1,0)
+nyes.Text="Yes"
+nyes.Font=Enum.Font.GothamBold
+nyes.TextSize=12
+nyes.TextColor3=Color3.fromRGB(0,0,0)
+nyes.BackgroundColor3=Color3.fromRGB(255,255,0)
+nyes.BackgroundTransparency=0
+Instance.new("UICorner",nyes).CornerRadius=UDim.new(0,4)
+nyes.TextStrokeColor3=Color3.fromRGB(0,0,0)
+nyes.TextStrokeTransparency=0.3
+nyes.ZIndex=10
+
+local nno=Instance.new("TextButton",nyn)
+nno.Size=UDim2.new(0.5,-2,1,0)
+nno.Position=UDim2.new(0.5,0,0,0)
+nno.Text="No"
+nno.Font=Enum.Font.GothamBold
+nno.TextSize=12
+nno.TextColor3=Color3.fromRGB(0,0,0)
+nno.BackgroundColor3=Color3.fromRGB(255,255,0)
+nno.BackgroundTransparency=0
+Instance.new("UICorner",nno).CornerRadius=UDim.new(0,4)
+nno.TextStrokeColor3=Color3.fromRGB(0,0,0)
+nno.TextStrokeTransparency=0.3
+nno.ZIndex=10
+
+local ndB=Instance.new("TextBox",nlc)
+ndB.Size=UDim2.new(0,50,1,0)
+ndB.Position=UDim2.new(1,-55,0,0)
+ndB.Font=Enum.Font.Gotham
+ndB.TextSize=12
+ndB.BackgroundColor3=Color3.fromRGB(20,20,20)
+ndB.BackgroundTransparency=0.6
+ndB.TextColor3=Color3.fromRGB(255,255,255)
+ndB.ClearTextOnFocus=false
+ndB.PlaceholderText="5"
+ndB.Text="5"
+Instance.new("UICorner",ndB).CornerRadius=UDim.new(0,4)
+ndB.TextStrokeColor3=Color3.fromRGB(0,0,0)
+ndB.TextStrokeTransparency=0.2
+ndB.ZIndex=10
+
+local ndL=Instance.new("TextLabel",nlc)
+ndL.Size=UDim2.new(0,45,1,0)
+ndL.Position=UDim2.new(1,-105,0,0)
+ndL.Text="Delay:"
+ndL.Font=Enum.Font.Gotham
+ndL.TextSize=12
+ndL.TextColor3=Color3.fromRGB(255,255,255)
+ndL.BackgroundColor3=Color3.fromRGB(20,20,20)
+ndL.BackgroundTransparency=0.6
+ndL.TextXAlignment=Enum.TextXAlignment.Right
+ndL.TextStrokeColor3=Color3.fromRGB(0,0,0)
+ndL.TextStrokeTransparency=0.2
+Instance.new("UICorner",ndL).CornerRadius=UDim.new(0,4)
+ndL.ZIndex=10
+
+-- TEXT BOX SYNC
+local function clearBoth()
+syncing=true
+tBox.Text=""
+aBox.Text=""
+tName=""
+syncing=false
 end
+tX.MouseButton1Click:Connect(clearBoth)
+aX.MouseButton1Click:Connect(clearBoth)
 
-local function makeAction(parent, text)
-    local y = nextY(30)
-    local b = Instance.new("TextButton", parent)
-    b.Size = UDim2.new(1, -10, 0, 26)
-    b.Position = UDim2.new(0, 5, 0, y)
-    b.Text = text
-    b.Font = Enum.Font.GothamBold
-    b.TextSize = 14
-    b.TextColor3 = Color3.new(1,1,1)
-    b.BackgroundColor3 = Color3.fromRGB(45,45,45)
-    b.BackgroundTransparency = 0.25
-    Instance.new("UICorner", b)
-    return b
+local function mirror(s,t)
+if syncing then return end
+syncing=true
+t.Text=s.Text
+t.CursorPosition=s.CursorPosition
+tName=s.Text
+if s.Text~=""then
+local m={}
+local l=s.Text:lower()
+for _,p in ipairs(P:GetPlayers())do
+if p.Name:lower():sub(1,#l)==l then table.insert(m,p.Name)end
 end
-
-------------------------------------------------
--- PERFECTLY MIRRORED TEXT BOX SYSTEM
-------------------------------------------------
-local targetName = ""
-local isSyncing = false
-local lastTextFromTargetted = ""
-local lastTextFromAutomated = ""
-
-local function createTextBoxWithX(parent)
-    local y = nextY(30)
-    local container = Instance.new("Frame", parent)
-    container.Size = UDim2.new(1, -10, 0, 26)
-    container.Position = UDim2.new(0, 5, 0, y)
-    container.BackgroundTransparency = 1
-    
-    local xButton = Instance.new("TextButton", container)
-    xButton.Size = UDim2.new(0, 26, 0, 26)
-    xButton.Position = UDim2.new(0, 0, 0, 0)
-    xButton.Text = "X"
-    xButton.Font = Enum.Font.GothamBold
-    xButton.TextSize = 14
-    xButton.TextColor3 = Color3.new(1, 1, 1)
-    xButton.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
-    xButton.BackgroundTransparency = 0.1
-    xButton.AutoButtonColor = false
-    Instance.new("UICorner", xButton)
-    
-    local textBox = Instance.new("TextBox", container)
-    textBox.Size = UDim2.new(1, -30, 1, 0)
-    textBox.Position = UDim2.new(0, 30, 0, 0)
-    textBox.Font = Enum.Font.Gotham
-    textBox.TextSize = 13
-    textBox.BackgroundColor3 = Color3.fromRGB(45,45,45)
-    textBox.BackgroundTransparency = 0.1
-    textBox.TextColor3 = Color3.new(1,1,1)
-    textBox.ClearTextOnFocus = false
-    textBox.PlaceholderText = ""
-    textBox.Text = ""
-    Instance.new("UICorner", textBox)
-    
-    return textBox, xButton
+if #m==1 then
+local match=m[1]
+if match:lower():sub(1,#l)==l and match~=s.Text then
+s.Text=match
+s.CursorPosition=#match+1
+t.Text=match
+t.CursorPosition=#match+1
+tName=match
 end
+end
+end
+syncing=false
+end
+tBox:GetPropertyChangedSignal("Text"):Connect(function()mirror(tBox,aBox)end)
+aBox:GetPropertyChangedSignal("Text"):Connect(function()mirror(aBox,tBox)end)
 
-------------------------------------------------
--- TARGETTED CONTENT
-------------------------------------------------
-resetY()
-local blazeToggle = makeToggle(targettedScrollingFrame, "Instant Blaze")
-local natureToggle = makeToggle(targettedScrollingFrame, "Nature Snipe")
-local angelUltToggle = makeToggle(targettedScrollingFrame, "Angel Ult")
-local illusionToggle = makeToggle(targettedScrollingFrame, "Illusion Teleport")
-
--- Illusion mode selector
-local y = nextY(30)
-local illusionFrame = Instance.new("Frame", targettedScrollingFrame)
-illusionFrame.Size = UDim2.new(1, -10, 0, 26)
-illusionFrame.Position = UDim2.new(0, 5, 0, y)
-illusionFrame.BackgroundTransparency = 1
-
-local toBodyBtn = Instance.new("TextButton", illusionFrame)
-toBodyBtn.Size = UDim2.new(0.5, -2, 1, 0)
-toBodyBtn.Position = UDim2.new(0,0,0,0)
-toBodyBtn.Text = "To Body"
-toBodyBtn.BackgroundColor3 = Color3.fromRGB(60,200,60)
-toBodyBtn.Font = Enum.Font.GothamBold
-toBodyBtn.TextSize = 13
-Instance.new("UICorner", toBodyBtn)
-
-local toHeavenBtn = Instance.new("TextButton", illusionFrame)
-toHeavenBtn.Size = UDim2.new(0.5, -2, 1, 0)
-toHeavenBtn.Position = UDim2.new(0.5, 0,0,0)
-toHeavenBtn.Text = "To Heaven"
-toHeavenBtn.BackgroundColor3 = Color3.fromRGB(200,60,60)
-toHeavenBtn.Font = Enum.Font.GothamBold
-toHeavenBtn.TextSize = 13
-Instance.new("UICorner", toHeavenBtn)
-
-local illusionMode = "Body"
-toBodyBtn.MouseButton1Click:Connect(function()
-    illusionMode = "Body"
-    toBodyBtn.BackgroundColor3 = Color3.fromRGB(60,200,60)
-    toHeavenBtn.BackgroundColor3 = Color3.fromRGB(200,60,60)
+UIS.InputBegan:Connect(function(i,g)
+if g then return end
+if i.KeyCode==Enum.KeyCode.Backspace then
+local f=UIS:GetFocusedTextBox()
+if f==tBox or f==aBox then clearBoth()end
+end
 end)
 
-toHeavenBtn.MouseButton1Click:Connect(function()
-    illusionMode = "Heaven"
-    toBodyBtn.BackgroundColor3 = Color3.fromRGB(200,60,60)
-    toHeavenBtn.BackgroundColor3 = Color3.fromRGB(60,200,60)
-end)
-
--- Text box (placed right after the illusion buttons)
-local targettedBox, targettedXButton = createTextBoxWithX(targettedScrollingFrame)
-
-local angelFlingToggle = makeToggle(targettedScrollingFrame, "Angel Fling")
-local solarBlastToggle = makeToggle(targettedScrollingFrame, "Solar Blast")
-local genesisRayToggle = makeToggle(targettedScrollingFrame, "Genesis Ray")
-local solarUltStunToggle = makeToggle(targettedScrollingFrame, "Solar Ult Stun")
-local infTimeAoEToggle = makeToggle(targettedScrollingFrame, "Inf Time AoE") -- New toggle
-
--- Add extra scroll space at the bottom
-local spacer = Instance.new("Frame", targettedScrollingFrame)
-spacer.Size = UDim2.new(1, -10, 0, 20)
-spacer.Position = UDim2.new(0, 5, 0, nextY(30))
-spacer.BackgroundTransparency = 1
-
-------------------------------------------------
--- AUTOMATED CONTENT
-------------------------------------------------
-resetY()
-local lightningBarrageToggle = makeToggle(automatedScrollingFrame, "Lightning Barrage")
-local orbitalStrikeToggle = makeToggle(automatedScrollingFrame, "Orbital Strike")
-local crystalDispersionToggle = makeToggle(automatedScrollingFrame, "Crystal Dispersion")
-local angelUltAutomatedToggle = makeToggle(automatedScrollingFrame, "Angel Ult")
-local resetCharToggle = makeToggle(automatedScrollingFrame, "Reset Character")
-local unlockUltimateToggle = makeToggle(automatedScrollingFrame, "Unlock Ultimate")
-
--- Text box
-local automatedBox, automatedXButton = createTextBoxWithX(automatedScrollingFrame)
-
--- Kill All Loop (right after text box)
-local killAllLoopToggle = makeToggle(automatedScrollingFrame, "Kill All Loop")
-killAllLoopToggle.BackgroundColor3 = Color3.fromRGB(20,20,20)
-killAllLoopToggle.TextColor3 = Color3.fromRGB(255,255,255)
-
-------------------------------------------------
--- MISC CONTENT
-------------------------------------------------
-resetY()
--- RENEW MANA BUTTON
-local renewManaToggle = Instance.new("TextButton", miscScrollingFrame)
-renewManaToggle.Size = UDim2.new(1, -10, 0, 26)
-renewManaToggle.Position = UDim2.new(0, 5, 0, nextY(30))
-renewManaToggle.Text = "Renew Mana [OFF]"
-renewManaToggle.Font = Enum.Font.GothamBold
-renewManaToggle.TextSize = 14
-renewManaToggle.TextColor3 = Color3.new(1,1,1)
-renewManaToggle.BackgroundColor3 = Color3.fromRGB(120,40,40)
-renewManaToggle.BackgroundTransparency = 0.1
-Instance.new("UICorner", renewManaToggle)
-
--- CONSTANT MANA LOOP BUTTON
-local constantManaLoopToggle = Instance.new("TextButton", miscScrollingFrame)
-constantManaLoopToggle.Size = UDim2.new(1, -10, 0, 26)
-constantManaLoopToggle.Position = UDim2.new(0, 5, 0, nextY(30))
-constantManaLoopToggle.Text = "Constant Mana Loop [OFF]"
-constantManaLoopToggle.Font = Enum.Font.GothamBold
-constantManaLoopToggle.TextSize = 14
-constantManaLoopToggle.TextColor3 = Color3.new(1,1,1)
-constantManaLoopToggle.BackgroundColor3 = Color3.fromRGB(120,40,40)
-constantManaLoopToggle.BackgroundTransparency = 0.1
-Instance.new("UICorner", constantManaLoopToggle)
-
-local antiBlindnessBtn = makeAction(miscScrollingFrame, "Anti Blindness")
-local antiAceBtn = makeAction(miscScrollingFrame, "Anti Ace")
-local infStamBtn = makeAction(miscScrollingFrame, "Infinite Stamina")
-local antiTPBtn = makeAction(miscScrollingFrame, "Anti Tech-TP")
-
-local antiVoidToggle = makeToggle(miscScrollingFrame, "Anti Void")
-local punchAuraToggle = makeToggle(miscScrollingFrame, "Punch Aura")
-local infBulletsToggle = makeToggle(miscScrollingFrame, "Infinite Bullets")
-local antiExploitsToggle = makeToggle(miscScrollingFrame, "Anti Exploits")
-
--- PLAY SOUND SECTION
-local playSoundBtn = Instance.new("TextButton", miscScrollingFrame)
-playSoundBtn.Size = UDim2.new(1, -10, 0, 26)
-playSoundBtn.Position = UDim2.new(0, 5, 0, nextY(30))
-playSoundBtn.Text = "Play Sound"
-playSoundBtn.Font = Enum.Font.GothamBold
-playSoundBtn.TextSize = 14
-playSoundBtn.TextColor3 = Color3.new(1,1,1)
-playSoundBtn.BackgroundColor3 = Color3.fromRGB(160, 120, 200)
-playSoundBtn.BackgroundTransparency = 0.15
-Instance.new("UICorner", playSoundBtn)
-
--- Sound ID container
-local soundContainer = Instance.new("Frame", miscScrollingFrame)
-soundContainer.Size = UDim2.new(1, -10, 0, 26)
-soundContainer.Position = UDim2.new(0, 5, 0, nextY(30))
-soundContainer.BackgroundTransparency = 1
-
-local soundIdXButton = Instance.new("TextButton", soundContainer)
-soundIdXButton.Size = UDim2.new(0, 26, 0, 26)
-soundIdXButton.Position = UDim2.new(0, 0, 0, 0)
-soundIdXButton.Text = "X"
-soundIdXButton.Font = Enum.Font.GothamBold
-soundIdXButton.TextSize = 14
-soundIdXButton.TextColor3 = Color3.new(1, 1, 1)
-soundIdXButton.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
-soundIdXButton.BackgroundTransparency = 0.1
-soundIdXButton.AutoButtonColor = false
-Instance.new("UICorner", soundIdXButton)
-
-local soundIdTextBox = Instance.new("TextBox", soundContainer)
-soundIdTextBox.Size = UDim2.new(1, -30, 1, 0)
-soundIdTextBox.Position = UDim2.new(0, 30, 0, 0)
-soundIdTextBox.Font = Enum.Font.Gotham
-soundIdTextBox.TextSize = 13
-soundIdTextBox.BackgroundColor3 = Color3.fromRGB(45,45,45)
-soundIdTextBox.BackgroundTransparency = 0.1
-soundIdTextBox.TextColor3 = Color3.new(1,1,1)
-soundIdTextBox.ClearTextOnFocus = false
-soundIdTextBox.PlaceholderText = "rbxassetid://"
-soundIdTextBox.Text = ""
-Instance.new("UICorner", soundIdTextBox)
-
--- Loop controls container
-local loopContainer = Instance.new("Frame", miscScrollingFrame)
-loopContainer.Size = UDim2.new(1, -10, 0, 26)
-loopContainer.Position = UDim2.new(0, 5, 0, nextY(30))
-loopContainer.BackgroundTransparency = 1
-
-local loopBtn = Instance.new("TextButton", loopContainer)
-loopBtn.Size = UDim2.new(0, 60, 1, 0)
-loopBtn.Position = UDim2.new(0, 0, 0, 0)
-loopBtn.Text = "Loop"
-loopBtn.Font = Enum.Font.GothamBold
-loopBtn.TextSize = 13
-loopBtn.TextColor3 = Color3.new(1,1,1)
-loopBtn.BackgroundColor3 = Color3.fromRGB(220, 150, 200)
-loopBtn.BackgroundTransparency = 0.15
-Instance.new("UICorner", loopBtn)
-
-local yesNoContainer = Instance.new("Frame", loopContainer)
-yesNoContainer.Size = UDim2.new(0, 70, 1, 0)
-yesNoContainer.Position = UDim2.new(0, 65, 0, 0)
-yesNoContainer.BackgroundTransparency = 1
-
-local yesBtn = Instance.new("TextButton", yesNoContainer)
-yesBtn.Size = UDim2.new(0.5, -2, 1, 0)
-yesBtn.Position = UDim2.new(0, 0, 0, 0)
-yesBtn.Text = "Yes"
-yesBtn.Font = Enum.Font.GothamBold
-yesBtn.TextSize = 12
-yesBtn.TextColor3 = Color3.new(1,1,1)
-yesBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 60)
-yesBtn.BackgroundTransparency = 0.1
-Instance.new("UICorner", yesBtn)
-
-local noBtn = Instance.new("TextButton", yesNoContainer)
-noBtn.Size = UDim2.new(0.5, -2, 1, 0)
-noBtn.Position = UDim2.new(0.5, 0, 0, 0)
-noBtn.Text = "No"
-noBtn.Font = Enum.Font.GothamBold
-noBtn.TextSize = 12
-noBtn.TextColor3 = Color3.new(1,1,1)
-noBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
-noBtn.BackgroundTransparency = 0.1
-Instance.new("UICorner", noBtn)
-
-local delayTextBox = Instance.new("TextBox", loopContainer)
-delayTextBox.Size = UDim2.new(0, 50, 1, 0)
-delayTextBox.Position = UDim2.new(1, -55, 0, 0)
-delayTextBox.Font = Enum.Font.Gotham
-delayTextBox.TextSize = 12
-delayTextBox.BackgroundColor3 = Color3.fromRGB(45,45,45)
-delayTextBox.BackgroundTransparency = 0.1
-delayTextBox.TextColor3 = Color3.new(1,1,1)
-delayTextBox.ClearTextOnFocus = false
-delayTextBox.PlaceholderText = "10"
-delayTextBox.Text = "10"
-Instance.new("UICorner", delayTextBox)
-
-local delayLabel = Instance.new("TextLabel", loopContainer)
-delayLabel.Size = UDim2.new(0, 45, 1, 0)
-delayLabel.Position = UDim2.new(1, -105, 0, 0)
-delayLabel.Text = "Delay:"
-delayLabel.Font = Enum.Font.Gotham
-delayLabel.TextSize = 12
-delayLabel.TextColor3 = Color3.new(0.8, 0.8, 0.8)
-delayLabel.BackgroundTransparency = 1
-delayLabel.TextXAlignment = Enum.TextXAlignment.Right
-
--- NUKE AUDIO SECTION
-local nukeAudioBtn = Instance.new("TextButton", miscScrollingFrame)
-nukeAudioBtn.Size = UDim2.new(1, -10, 0, 26)
-nukeAudioBtn.Position = UDim2.new(0, 5, 0, nextY(30))
-nukeAudioBtn.Text = "Nuke Audio"
-nukeAudioBtn.Font = Enum.Font.GothamBold
-nukeAudioBtn.TextSize = 14
-nukeAudioBtn.TextColor3 = Color3.new(0, 0, 0)
-nukeAudioBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-nukeAudioBtn.BackgroundTransparency = 0
-nukeAudioBtn.AutoButtonColor = false
-
-local nukeGlow1 = Instance.new("Frame", nukeAudioBtn)
-nukeGlow1.Size = UDim2.new(1, 4, 1, 4)
-nukeGlow1.Position = UDim2.new(0, -2, 0, -2)
-nukeGlow1.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-nukeGlow1.BackgroundTransparency = 0.7
-nukeGlow1.BorderSizePixel = 0
-Instance.new("UICorner", nukeGlow1)
-
-local nukeGlow2 = Instance.new("Frame", nukeAudioBtn)
-nukeGlow2.Size = UDim2.new(1, 8, 1, 8)
-nukeGlow2.Position = UDim2.new(0, -4, 0, -4)
-nukeGlow2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-nukeGlow2.BackgroundTransparency = 0.85
-nukeGlow2.BorderSizePixel = 0
-Instance.new("UICorner", nukeGlow2)
-
-Instance.new("UICorner", nukeAudioBtn)
-
--- Nuke loop container
-local nukeLoopContainer = Instance.new("Frame", miscScrollingFrame)
-nukeLoopContainer.Size = UDim2.new(1, -10, 0, 26)
-nukeLoopContainer.Position = UDim2.new(0, 5, 0, nextY(30))
-nukeLoopContainer.BackgroundTransparency = 1
-
-local nukeLoopBtn = Instance.new("TextButton", nukeLoopContainer)
-nukeLoopBtn.Size = UDim2.new(0, 60, 1, 0)
-nukeLoopBtn.Position = UDim2.new(0, 0, 0, 0)
-nukeLoopBtn.Text = "Loop"
-nukeLoopBtn.Font = Enum.Font.GothamBold
-nukeLoopBtn.TextSize = 13
-nukeLoopBtn.TextColor3 = Color3.new(1, 1, 1)
-nukeLoopBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
-nukeLoopBtn.BackgroundTransparency = 0
-nukeLoopBtn.AutoButtonColor = false
-
-local loopGlow1 = Instance.new("Frame", nukeLoopBtn)
-loopGlow1.Size = UDim2.new(1, 4, 1, 4)
-loopGlow1.Position = UDim2.new(0, -2, 0, -2)
-loopGlow1.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
-loopGlow1.BackgroundTransparency = 0.6
-loopGlow1.BorderSizePixel = 0
-Instance.new("UICorner", loopGlow1)
-
-local loopGlow2 = Instance.new("Frame", nukeLoopBtn)
-loopGlow2.Size = UDim2.new(1, 8, 1, 8)
-loopGlow2.Position = UDim2.new(0, -4, 0, -4)
-loopGlow2.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
-loopGlow2.BackgroundTransparency = 0.8
-loopGlow2.BorderSizePixel = 0
-Instance.new("UICorner", loopGlow2)
-
-Instance.new("UICorner", nukeLoopBtn)
-
-local nukeYesNoContainer = Instance.new("Frame", nukeLoopContainer)
-nukeYesNoContainer.Size = UDim2.new(0, 70, 1, 0)
-nukeYesNoContainer.Position = UDim2.new(0, 65, 0, 0)
-nukeYesNoContainer.BackgroundTransparency = 1
-
-local nukeYesBtn = Instance.new("TextButton", nukeYesNoContainer)
-nukeYesBtn.Size = UDim2.new(0.5, -2, 1, 0)
-nukeYesBtn.Position = UDim2.new(0, 0, 0, 0)
-nukeYesBtn.Text = "Yes"
-nukeYesBtn.Font = Enum.Font.GothamBold
-nukeYesBtn.TextSize = 12
-nukeYesBtn.TextColor3 = Color3.new(1, 1, 1)
-nukeYesBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 60)
-nukeYesBtn.BackgroundTransparency = 0.1
-Instance.new("UICorner", nukeYesBtn)
-
-local nukeNoBtn = Instance.new("TextButton", nukeYesNoContainer)
-nukeNoBtn.Size = UDim2.new(0.5, -2, 1, 0)
-nukeNoBtn.Position = UDim2.new(0.5, 0, 0, 0)
-nukeNoBtn.Text = "No"
-nukeNoBtn.Font = Enum.Font.GothamBold
-nukeNoBtn.TextSize = 12
-nukeNoBtn.TextColor3 = Color3.new(1, 1, 1)
-nukeNoBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
-nukeNoBtn.BackgroundTransparency = 0.1
-Instance.new("UICorner", nukeNoBtn)
-
-local nukeDelayTextBox = Instance.new("TextBox", nukeLoopContainer)
-nukeDelayTextBox.Size = UDim2.new(0, 50, 1, 0)
-nukeDelayTextBox.Position = UDim2.new(1, -55, 0, 0)
-nukeDelayTextBox.Font = Enum.Font.Gotham
-nukeDelayTextBox.TextSize = 12
-nukeDelayTextBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-nukeDelayTextBox.BackgroundTransparency = 0.1
-nukeDelayTextBox.TextColor3 = Color3.new(1, 1, 1)
-nukeDelayTextBox.ClearTextOnFocus = false
-nukeDelayTextBox.PlaceholderText = "5"
-nukeDelayTextBox.Text = "5"
-Instance.new("UICorner", nukeDelayTextBox)
-
-local nukeDelayLabel = Instance.new("TextLabel", nukeLoopContainer)
-nukeDelayLabel.Size = UDim2.new(0, 45, 1, 0)
-nukeDelayLabel.Position = UDim2.new(1, -105, 0, 0)
-nukeDelayLabel.Text = "Delay:"
-nukeDelayLabel.Font = Enum.Font.Gotham
-nukeDelayLabel.TextSize = 12
-nukeDelayLabel.TextColor3 = Color3.new(0.8, 0.8, 0.8)
-nukeDelayLabel.BackgroundTransparency = 1
-nukeDelayLabel.TextXAlignment = Enum.TextXAlignment.Right
-
-------------------------------------------------
--- TEXT BOX SYNCING
-------------------------------------------------
--- Function to clear both text boxes
-local function clearBothTextBoxes()
-    isSyncing = true
-    targettedBox.Text = ""
-    automatedBox.Text = ""
-    targetName = ""
-    lastTextFromTargetted = ""
-    lastTextFromAutomated = ""
-    isSyncing = false
-end
-
--- X button click handlers
-targettedXButton.MouseButton1Click:Connect(function()
-    clearBothTextBoxes()
-end)
-
-automatedXButton.MouseButton1Click:Connect(function()
-    clearBothTextBoxes()
-end)
-
--- Mirror function for bidirectional sync
-local function mirrorText(sourceBox, targetBox)
-    if isSyncing then return end
-    isSyncing = true
-    
-    targetBox.Text = sourceBox.Text
-    targetBox.CursorPosition = sourceBox.CursorPosition
-    targetName = sourceBox.Text
-    
-    -- Auto-complete logic
-    if sourceBox.Text ~= "" then
-        local matches = {}
-        local lowerText = sourceBox.Text:lower()
-        
-        for _, p in ipairs(Players:GetPlayers()) do
-            if p.Name:lower():sub(1, #lowerText) == lowerText then
-                table.insert(matches, p.Name)
-            end
-        end
-        
-        if #matches == 1 then
-            local match = matches[1]
-            if match:lower():sub(1, #lowerText) == lowerText and match ~= sourceBox.Text then
-                sourceBox.Text = match
-                sourceBox.CursorPosition = #match + 1
-                targetBox.Text = match
-                targetBox.CursorPosition = #match + 1
-                targetName = match
-            end
-        end
-    end
-    
-    isSyncing = false
-end
-
--- Connect mirroring (bidirectional)
-targettedBox:GetPropertyChangedSignal("Text"):Connect(function()
-    mirrorText(targettedBox, automatedBox)
-end)
-
-automatedBox:GetPropertyChangedSignal("Text"):Connect(function()
-    mirrorText(automatedBox, targettedBox)
-end)
-
--- Backspace clears both boxes when focused
-UserInputService.InputBegan:Connect(function(i, gp)
-    if gp then return end
-    
-    if i.KeyCode == Enum.KeyCode.Backspace then
-        local focusedTextBox = UserInputService:GetFocusedTextBox()
-        if focusedTextBox == targettedBox or focusedTextBox == automatedBox then
-            clearBothTextBoxes()
-        end
-    end
-end)
-
-------------------------------------------------
 -- KILL ALL LOOP
-------------------------------------------------
-local killAllLoopOn = false
-local killAllLoopTask = nil
-
-local function toggleKillAll(btn, state)
-    state = not state
-    btn.Text = "Kill All Loop" .. (state and " [ON]" or " [OFF]")
-    btn.BackgroundColor3 = state and Color3.fromRGB(255,255,255) or Color3.fromRGB(20,20,20)
-    btn.TextColor3 = state and Color3.fromRGB(0,0,0) or Color3.fromRGB(255,255,255)
-    return state
+local kaOn=false
+local kaTask=nil
+local function tKill(b,s)
+s=not s
+b.Text="Kill All Loop"..(s and" [ON]"or" [OFF]")
+b.BackgroundColor3=s and Color3.fromRGB(0,0,0)or Color3.fromRGB(30,30,30)
+b.BackgroundTransparency=s and 0.3 or 0.85
+b.TextColor3=Color3.fromRGB(255,255,255)
+b.TextStrokeColor3=s and Color3.fromRGB(0,0,0)or Color3.fromRGB(0,0,0)
+b.TextStrokeTransparency=s and 0.3 or 0.2
+return s
 end
 
-local function scanAndKillLowHpPlayers()
-    if not killAllLoopOn then return end
+local function scanKill()
+if not kaOn then return end
+for _,p in ipairs(P:GetPlayers())do
+if p~=plr then
+local c=p.Character
+if c then
+local h=c:FindFirstChildWhichIsA("Humanoid")
+if h and h.Health>0 and h.Health<=48 then
+if c.PrimaryPart or c:FindFirstChild("HumanoidRootPart")then
+local cf=(c.PrimaryPart or c.HumanoidRootPart).CFrame
+remotes.DoClientMagic:FireServer("Storm","Lightning Barrage")
+remotes.DoMagic:InvokeServer("Storm","Lightning Barrage",{Direction=CFrame.new(cf.Position-Vector3.new(0,60,0))*CFrame.Angles(1.57,0,0)})
+task.wait(0.1)
+local hrp=c:FindFirstChild("HumanoidRootPart")
+if hrp then
+remotes.DoClientMagic:FireServer("Crystal","Luminous Dispersion")
+remotes.DoMagic:InvokeServer("Crystal","Luminous Dispersion",{Radius=100000,LastPosition=hrp.Position})
+end
+end
+end
+end
+end
+end
+end
+
+kaTog.MouseButton1Click:Connect(function()
+kaOn=tKill(kaTog,kaOn)
+if kaOn then
+kaTask=task.spawn(function()while kaOn do scanKill()task.wait(0.3)end end)
+elseif kaTask then task.cancel(kaTask)kaTask=nil end
+end)
+
+-- BLOCK FIREBALLS
+local bfOn=false
+
+local function destruirBombaFrijolera(part)
+if not bfOn then return end
+if not part or not part:IsA("BasePart") then return end
+if not part:FindFirstChildWhichIsA("TouchTransmitter") then return end
+local targetColor = Color3.fromRGB(255, 176, 0)
+local targetSize1 = Vector3.new(8, 8, 12)
+local targetMat = Enum.Material.Neon
+local isColorMatch = (math.abs(part.Color.R - targetColor.R) < 0.05) and 
+(math.abs(part.Color.G - targetColor.G) < 0.05) and 
+(math.abs(part.Color.B - targetColor.B) < 0.05)
+local isSizeMatch = (part.Size - targetSize1).Magnitude < 0.5
+local isMatMatch = (part.Material == targetMat)
+local isReflectanceMatch = (part.Reflectance == 0)
+local isTransparencyMatch = (part.Transparency == 0)
+if isColorMatch and isSizeMatch and isMatMatch and isReflectanceMatch and isTransparencyMatch then
+local currentRoot = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+if currentRoot and type(firetouchinterest)=="function" then
+task.spawn(function()
+firetouchinterest(part, currentRoot, 0)
+task.wait()
+firetouchinterest(part, currentRoot, 1)
+end)
+end
+end
+end
+
+local function toggleBlockFireballs(b,s)
+s=not s
+b.Text="Block Fireballs"..(s and" [ON]"or" [OFF]")
+b.BackgroundColor3=s and Color3.fromRGB(0,0,0)or Color3.fromRGB(30,30,30)
+b.BackgroundTransparency=s and 0.3 or 0.85
+b.TextColor3=Color3.fromRGB(255,255,255)
+return s
+end
+
+bfToggle.MouseButton1Click:Connect(function()
+bfOn=toggleBlockFireballs(bfToggle,bfOn)
+if bfOn then
+print("Block Fireballs enabled")
+local ignoreFolder = WS:FindFirstChild(".Ignore")
+if ignoreFolder then
+local attacksFolder = ignoreFolder:FindFirstChild(".Attacks")
+if attacksFolder then
+attacksFolder.ChildAdded:Connect(function(child)
+if bfOn then
+task.wait(0.1)
+destruirBombaFrijolera(child)
+end
+end)
+task.spawn(function()
+while bfOn do
+task.wait(0.1)
+if bfOn and attacksFolder then
+for _, child in ipairs(attacksFolder:GetChildren()) do
+destruirBombaFrijolera(child)
+end
+end
+end
+end)
+end
+end
+else
+print("Block Fireballs disabled")
+end
+end)
+
+-- NIGHTMARE BLAST RIDE
+local nbOn=false
+local nbConnection=nil
+local nbInputConnection=nil
+local nbWeld=nil
+local nbRiding=false
+
+local function rideNightmareBlast(blastPart)
+    if nbRiding then return end
+    if not blastPart or not blastPart:IsA("BasePart") then return end
     
-    for _, p in ipairs(Players:GetPlayers()) do
-        if p ~= player then
-            local char = p.Character
-            if char then
-                local humanoid = char:FindFirstChildWhichIsA("Humanoid")
-                if humanoid and humanoid.Health > 0 and humanoid.Health <= 48 then
-                    local targetName = p.Name
-                    
-                    print("Kill All Loop - Targeting: " .. targetName .. " (HP: " .. humanoid.Health .. ")")
-                    
-                    if char.PrimaryPart or char:FindFirstChild("HumanoidRootPart") then
-                        local cf = (char.PrimaryPart or char.HumanoidRootPart).CFrame
-                        
-                        remotes.DoClientMagic:FireServer("Storm", "Lightning Barrage")
-                        remotes.DoMagic:InvokeServer("Storm", "Lightning Barrage", {
-                            Direction = CFrame.new(cf.Position - Vector3.new(0, 60, 0)) * CFrame.Angles(1.57, 0, 0)
-                        })
-                        
-                        task.wait(0.1)
-                        
-                        local targetHRP = char:FindFirstChild("HumanoidRootPart")
-                        if targetHRP then
-                            remotes.DoClientMagic:FireServer("Crystal", "Luminous Dispersion")
-                            remotes.DoMagic:InvokeServer("Crystal", "Luminous Dispersion", {
-                                Radius = 100000, 
-                                LastPosition = targetHRP.Position
-                            })
-                        end
-                    end
+    local char = plr.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+    
+    local dist = (blastPart.Position - root.Position).Magnitude
+    if dist > 30 then return end
+    
+    if nbRiding then return end
+    
+    blastPart.Size = Vector3.new(4, 4, 4)
+    blastPart.CanCollide = true
+    
+    nbRiding = true
+    
+    root.CFrame = blastPart.CFrame * CFrame.new(0, (blastPart.Size.Y / 2) + (root.Size.Y / 2) + 0.5, 0)
+    
+    if nbWeld and nbWeld.Parent then
+        nbWeld:Destroy()
+        nbWeld = nil
+    end
+    
+    nbWeld = Instance.new("WeldConstraint")
+    nbWeld.Part0 = root
+    nbWeld.Part1 = blastPart
+    nbWeld.Parent = root
+    
+    if nbInputConnection then
+        nbInputConnection:Disconnect()
+        nbInputConnection = nil
+    end
+    
+    nbInputConnection = UIS.InputBegan:Connect(function(input, processed)
+        if processed then return end
+        local key = input.KeyCode
+        if key == Enum.KeyCode.W or key == Enum.KeyCode.A or key == Enum.KeyCode.S or key == Enum.KeyCode.D or key == Enum.KeyCode.Space then
+            if nbWeld and nbWeld.Parent then
+                nbWeld:Destroy()
+                nbWeld = nil
+                nbRiding = false
+                if nbInputConnection then
+                    nbInputConnection:Disconnect()
+                    nbInputConnection = nil
                 end
             end
         end
+    end)
+    
+    if nbWeld then
+        nbWeld.Destroying:Connect(function()
+            nbRiding = false
+            if nbInputConnection then
+                nbInputConnection:Disconnect()
+                nbInputConnection = nil
+            end
+            nbWeld = nil
+        end)
     end
-end
-
-local function startKillAllLoop()
-    killAllLoopTask = task.spawn(function()
-        while killAllLoopOn do
-            scanAndKillLowHpPlayers()
-            task.wait(0.3)
+    
+    task.delay(0.5, function()
+        if nbWeld and nbWeld.Parent then
+            nbWeld:Destroy()
+            nbWeld = nil
+            nbRiding = false
+            if nbInputConnection then
+                nbInputConnection:Disconnect()
+                nbInputConnection = nil
+            end
         end
     end)
 end
 
-killAllLoopToggle.MouseButton1Click:Connect(function()
-    killAllLoopOn = toggleKillAll(killAllLoopToggle, killAllLoopOn)
+local function findAndRideNightmareBlast()
+    if nbRiding then return false end
     
-    if killAllLoopOn then
-        print("Kill All Loop enabled - Scanning for players with ≤48 HP")
-        startKillAllLoop()
-    elseif killAllLoopTask then
-        task.cancel(killAllLoopTask)
-        killAllLoopTask = nil
-        print("Kill All Loop disabled")
+    local char = plr.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    if not root then return false end
+    
+    local ignore = WS:FindFirstChild(".Ignore")
+    if not ignore then return false end
+    
+    local attacks = ignore:FindFirstChild(".Attacks")
+    if not attacks then return false end
+    
+    local closestBlast = nil
+    local closestDist = math.huge
+    
+    for _, child in ipairs(attacks:GetChildren()) do
+        if child.Name == "Part" and child:IsA("BasePart") then
+            if child:FindFirstChild("SkullTrail") and child:FindFirstChild("SpecialMesh") and child:FindFirstChild("TouchInterest") and child:FindFirstChild("BodyVelocity") then
+                local dist = (child.Position - root.Position).Magnitude
+                if dist < 30 and dist < closestDist then
+                    closestDist = dist
+                    closestBlast = child
+                end
+            end
+        end
     end
+    
+    if closestBlast then
+        rideNightmareBlast(closestBlast)
+        return true
+    end
+    
+    return false
+end
+
+local function startNightmareBlastRide()
+    if nbConnection then
+        nbConnection:Disconnect()
+        nbConnection = nil
+    end
+    
+    findAndRideNightmareBlast()
+    
+    local ignore = WS:FindFirstChild(".Ignore")
+    if ignore then
+        local attacks = ignore:FindFirstChild(".Attacks")
+        if attacks then
+            nbConnection = attacks.ChildAdded:Connect(function(child)
+                if nbOn then
+                    task.wait(0.1)
+                    if child.Name == "Part" and child:IsA("BasePart") then
+                        if child:FindFirstChild("SkullTrail") and child:FindFirstChild("SpecialMesh") and child:FindFirstChild("TouchInterest") and child:FindFirstChild("BodyVelocity") then
+                            local char = plr.Character
+                            local root = char and char:FindFirstChild("HumanoidRootPart")
+                            if root then
+                                local dist = (child.Position - root.Position).Magnitude
+                                if dist < 30 then
+                                    rideNightmareBlast(child)
+                                end
+                            end
+                        end
+                    end
+                end
+            end)
+        end
+    end
+end
+
+local function toggleNightmareBlast(b,s)
+    s=not s
+    b.Text="Nightmare Blast Ride"..(s and" [ON]"or" [OFF]")
+    b.BackgroundColor3=s and Color3.fromRGB(0,0,0)or Color3.fromRGB(30,30,30)
+    b.BackgroundTransparency=s and 0.3 or 0.85
+    b.TextColor3=Color3.fromRGB(255,255,255)
+    
+    if s then
+        nbOn=true
+        startNightmareBlastRide()
+    else
+        nbOn=false
+        if nbConnection then
+            nbConnection:Disconnect()
+            nbConnection=nil
+        end
+        if nbInputConnection then
+            nbInputConnection:Disconnect()
+            nbInputConnection=nil
+        end
+        if nbWeld and nbWeld.Parent then
+            nbWeld:Destroy()
+            nbWeld=nil
+        end
+        nbRiding=false
+    end
+    return s
+end
+
+nbToggle.MouseButton1Click:Connect(function()
+    nbOn=toggleNightmareBlast(nbToggle,nbOn)
 end)
 
-------------------------------------------------
--- RENEW MANA FUNCTIONALITY
-------------------------------------------------
-local renewManaOn = false
+-- RIDE PLASMA BULLETS (NEW SCRIPT)
+local pbOn=false
+local pbConnection=nil
+local pbInputConnection=nil
+local pbWeld=nil
+local pbFollowConnection=nil
+local pbCharConnection=nil
+local pbWelded=false
+local pbHumanoid=nil
+
+local function pbCleanupFollow()
+    if pbFollowConnection then pbFollowConnection:Disconnect()pbFollowConnection=nil end
+    if pbCharConnection then pbCharConnection:Disconnect()pbCharConnection=nil end
+end
+
+local function pbRestorePhysics()
+    if pbHumanoid then pbHumanoid.PlatformStand=false pbHumanoid=nil end
+    pbWelded=false
+end
+
+local function pbCreateFollow(root,part)
+    pbCleanupFollow()
+    pbWelded=true
+    local char=root.Parent
+    if char then pbHumanoid=char:FindFirstChild("Humanoid")if pbHumanoid then pbHumanoid.PlatformStand=true end end
+    pbFollowConnection=RUS.Heartbeat:Connect(function()
+        if not pbWelded then pbCleanupFollow()return end
+        if not root or not root.Parent then pbCleanupFollow()return end
+        if not part or not part.Parent then
+            if pbWeld then pbWeld:Destroy()pbWeld=nil end
+            pbCleanupFollow()pbRestorePhysics()return
+        end
+        if not root:FindFirstChild("PlasmaWeld")then pbWelded=false pbCleanupFollow()pbRestorePhysics()return end
+        local offset=Vector3.new(0,(part.Size.Y/2)+(root.Size.Y/2)+2.5,0)
+        root.CFrame=part.CFrame*CFrame.new(offset)
+        local character=root.Parent
+        if character then for _,child in ipairs(character:GetChildren())do if child:IsA("BasePart")and child~=root then child.AssemblyLinearVelocity=Vector3.zero child.AssemblyAngularVelocity=Vector3.zero end end end
+    end)
+    pbCharConnection=plr.CharacterAdded:Connect(function()pbCleanupFollow()if pbWeld then pbWeld:Destroy()pbWeld=nil end pbWelded=false pbRestorePhysics()end)
+end
+
+local function ridePlasmaBullet(child)
+    if child.Name=="Part"and child:IsA("BasePart")then
+        task.wait(0.05)
+        if child:FindFirstChild("PlasmaMissile")then
+            child.Size=Vector3.new(4,4,4)child.CanCollide=true
+            local char=plr.Character
+            if not char then return false end
+            local root=char:FindFirstChild("HumanoidRootPart")
+            if not root then return false end
+            if(root.Position-child.Position).Magnitude>30 then return false end
+            if pbWelded then return false end
+            if root:FindFirstChild("PlasmaWeld")then return false end
+            for _,c in ipairs(root:GetChildren())do if c:IsA("WeldConstraint")or c:IsA("Weld")then return false end end
+            local hum=char:FindFirstChild("Humanoid")if hum then hum.PlatformStand=true pbHumanoid=hum end
+            local offset=Vector3.new(0,(child.Size.Y/2)+(root.Size.Y/2)+2.5,0)
+            root.CFrame=child.CFrame*CFrame.new(offset)
+            local weld=Instance.new("WeldConstraint")weld.Name="PlasmaWeld"weld.Part0=root weld.Part1=child weld.Parent=root pbWeld=weld
+            pbCreateFollow(root,child)
+            if pbInputConnection then pbInputConnection:Disconnect()end
+            pbInputConnection=UIS.InputBegan:Connect(function(input,processed)
+                if processed then return end
+                local key=input.KeyCode
+                if key==Enum.KeyCode.W or key==Enum.KeyCode.A or key==Enum.KeyCode.S or key==Enum.KeyCode.D or key==Enum.KeyCode.Space then
+                    if weld and weld.Parent then weld:Destroy()pbWeld=nil pbWelded=false pbCleanupFollow()pbRestorePhysics()end
+                end
+            end)
+            weld.Destroying:Connect(function()
+                if pbInputConnection then pbInputConnection:Disconnect()pbInputConnection=nil end
+                pbCleanupFollow()
+                if pbWeld==weld then pbWeld=nil end
+                pbWelded=false pbRestorePhysics()
+            end)
+            task.delay(2,function()if weld and weld.Parent then weld:Destroy()pbWeld=nil pbWelded=false pbCleanupFollow()pbRestorePhysics()end end)
+            return true
+        end
+    end
+    return false
+end
+
+local function startPlasmaRide()
+    local char=plr.Character
+    if char then
+        local root=char:FindFirstChild("HumanoidRootPart")
+        if root then
+            for _,c in ipairs(root:GetChildren())do if c:IsA("WeldConstraint")or c:IsA("Weld")then c:Destroy()end end
+            pbWeld=nil pbWelded=false pbCleanupFollow()pbRestorePhysics()
+        end
+    end
+    local ignore=WS:FindFirstChild(".Ignore")
+    if not ignore then return end
+    local attacks=ignore:FindFirstChild(".Attacks")
+    if not attacks then return end
+    local found=false
+    for _,child in ipairs(attacks:GetChildren())do if ridePlasmaBullet(child)then found=true break end end
+    if not found then
+        if pbConnection then pbConnection:Disconnect()end
+        pbConnection=attacks.ChildAdded:Connect(function(child)
+            if not pbOn then return end
+            ridePlasmaBullet(child)
+        end)
+    end
+end
+
+local function stopPlasmaRide()
+    if pbConnection then pbConnection:Disconnect()pbConnection=nil end
+    if pbInputConnection then pbInputConnection:Disconnect()pbInputConnection=nil end
+    pbWelded=false pbCleanupFollow()
+    local char=plr.Character
+    if char then
+        local root=char:FindFirstChild("HumanoidRootPart")
+        if root then
+            for _,c in ipairs(root:GetChildren())do if c:IsA("WeldConstraint")or c:IsA("Weld")then c:Destroy()end end
+            pbWeld=nil pbRestorePhysics()
+        end
+    end
+end
+
+local function togglePlasmaBullet(b,s)
+    s=not s
+    b.Text="Ride Plasma Bullets"..(s and" [ON]"or" [OFF]")
+    b.BackgroundColor3=s and Color3.fromRGB(0,0,0)or Color3.fromRGB(30,30,30)
+    b.BackgroundTransparency=s and 0.3 or 0.85
+    b.TextColor3=Color3.fromRGB(255,255,255)
+    if s then pbOn=true startPlasmaRide()else pbOn=false stopPlasmaRide()end
+    return s
+end
+
+pbToggle.MouseButton1Click:Connect(function()
+    pbOn=togglePlasmaBullet(pbToggle,pbOn)
+end)
+
+-- RENEW MANA (OLD VERSION)
+local rmOn=false
 
 local function renewMana()
-    local countLoop = 30
-    local newCF = CFrame.new(math.huge, math.huge, math.huge)
-    local coro = coroutine.create(
-        function()
-            for i = 0, countLoop do
-                game:GetService("ReplicatedStorage").Remotes.DoClientMagic:FireServer("Technology", "Hyperang")
-                game:GetService("ReplicatedStorage").Remotes.DoMagic:InvokeServer("Solar", "Dying Star", newCF)
-            end
+    local countLoop=30
+    local newCF=CFrame.new(math.huge,math.huge,math.huge)
+    local coro=coroutine.create(function()
+        for i=0,countLoop do
+            RS.Remotes.DoClientMagic:FireServer("Technology","Hyperang")
+            RS.Remotes.DoMagic:InvokeServer("Solar","Dying Star",newCF)
         end
-    )
-    for i = 1, countLoop do
+    end)
+    for i=1,countLoop do
         coroutine.resume(coro)
     end
-    print("Renew Mana executed")
 end
 
--- Custom toggle function for Renew Mana
-local function toggleRenewMana(btn, state)
-    state = not state
-    btn.Text = "Renew Mana" .. (state and " [ON]" or " [OFF]")
-    btn.BackgroundColor3 = state and Color3.fromRGB(60,140,60) or Color3.fromRGB(120,40,40)
-    return state
+local function tRM(b,s)
+    s=not s
+    b.Text="Renew Mana"..(s and" [ON]"or" [OFF]")
+    b.BackgroundColor3=s and Color3.fromRGB(0,0,0)or Color3.fromRGB(30,30,30)
+    b.BackgroundTransparency=s and 0.3 or 0.85
+    b.TextColor3=Color3.fromRGB(255,255,255)
+    return s
 end
-
-renewManaToggle.MouseButton1Click:Connect(function()
-    renewManaOn = toggleRenewMana(renewManaToggle, renewManaOn)
-    print("Renew Mana " .. (renewManaOn and "enabled" or "disabled") .. " - Press C to use")
+rmTog.MouseButton1Click:Connect(function()
+    rmOn=tRM(rmTog,rmOn)
 end)
 
-------------------------------------------------
--- CONSTANT MANA LOOP FUNCTIONALITY
-------------------------------------------------
-local constantManaLoopOn = false
-local constantManaLoopTask = nil
+-- CONSTANT MANA LOOP (OLD VERSION)
+local cmOn=false
+local cmTask=nil
 
-local function constantManaLoop()
-    local countLoop = 30
-    local newCF = CFrame.new(math.huge, math.huge, math.huge)
-    
-    local function executeMana()
-        local coro = coroutine.create(
-            function()
-                for i = 0, countLoop do
-                    game:GetService("ReplicatedStorage").Remotes.DoClientMagic:FireServer("Technology", "Hyperang")
-                    game:GetService("ReplicatedStorage").Remotes.DoMagic:InvokeServer("Solar", "Dying Star", newCF)
-                end
+local function cMana()
+    local newCF=CFrame.new(math.huge,math.huge,math.huge)
+    local coro=coroutine.create(function()
+        for i=0,30 do
+            RS.Remotes.DoClientMagic:FireServer("Technology","Hyperang")
+            RS.Remotes.DoMagic:InvokeServer("Solar","Dying Star",newCF)
+        end
+    end)
+    for i=1,30 do
+        coroutine.resume(coro)
+    end
+end
+
+local function tCM(b,s)
+    s=not s
+    b.Text="Constant Mana Loop"..(s and" [ON]"or" [OFF]")
+    b.BackgroundColor3=s and Color3.fromRGB(0,0,0)or Color3.fromRGB(30,30,30)
+    b.BackgroundTransparency=s and 0.3 or 0.85
+    b.TextColor3=Color3.fromRGB(255,255,255)
+    return s
+end
+cmTog.MouseButton1Click:Connect(function()
+    cmOn=tCM(cmTog,cmOn)
+    if cmOn then
+        cmTask=task.spawn(function()
+            while cmOn do
+                cMana()
+                task.wait(1)
             end
-        )
-        for i = 1, countLoop do
-            coroutine.resume(coro)
-        end
-    end
-    
-    constantManaLoopTask = task.spawn(function()
-        while constantManaLoopOn do
-            executeMana()
-            task.wait(1)
-        end
-    end)
-end
-
--- Custom toggle function for Constant Mana Loop
-local function toggleConstantManaLoop(btn, state)
-    state = not state
-    btn.Text = "Constant Mana Loop" .. (state and " [ON]" or " [OFF]")
-    btn.BackgroundColor3 = state and Color3.fromRGB(60,140,60) or Color3.fromRGB(120,40,40)
-    return state
-end
-
-constantManaLoopToggle.MouseButton1Click:Connect(function()
-    constantManaLoopOn = toggleConstantManaLoop(constantManaLoopToggle, constantManaLoopOn)
-    
-    if constantManaLoopOn then
-        constantManaLoop()
-        print("Constant Mana Loop enabled - Running continuously")
-    elseif constantManaLoopTask then
-        task.cancel(constantManaLoopTask)
-        constantManaLoopTask = nil
-        print("Constant Mana Loop disabled")
-    end
+        end)
+    elseif cmTask then task.cancel(cmTask)cmTask=nil end
 end)
 
-------------------------------------------------
--- INF TIME AOE FUNCTION
-------------------------------------------------
-local infTimeAoEOn = false
-
-local function fireInfTimeAoE()
-    local rs = game:GetService("ReplicatedStorage")
-    local player = game.Players.LocalPlayer
-    
-    local char = player.Character or player.CharacterAdded:Wait()
-    local hrp = char:WaitForChild("HumanoidRootPart")
-    
-    -- compute once, then pass as a raw Vector3
-    local spawnVector = hrp.CFrame.Position + Vector3.new(0, 8, 0)
-    
-    rs.Remotes.DoClientMagic:FireServer(
-        "Time",
-        "Genesis Ray",
-        spawnVector
-    )
-    
-    rs.Remotes.DoMagic:InvokeServer(
-        "Time",
-        "Genesis Ray",
-        {
-            ["charge"] = 100000000000,
-            ["lv"] = Vector3.new(0, 0, 0) -- untouched
-        }
-    )
-    
-    print("Inf Time AoE executed")
+-- INF TIME AOE
+local iaOn=false
+local function fireIA()
+local c=plr.Character or plr.CharacterAdded:Wait()
+local h=c:WaitForChild("HumanoidRootPart")
+local sv=h.CFrame.Position+Vector3.new(0,8,0)
+remotes.DoClientMagic:FireServer("Time","Genesis Ray",sv)
+remotes.DoMagic:InvokeServer("Time","Genesis Ray",{charge=100000000000,lv=Vector3.new(0,0,0)})
 end
 
-------------------------------------------------
--- SOLAR ULT STUN FUNCTION
-------------------------------------------------
-local solarUltStunOn = false
-
-local function fireSolarUltStun()
-    local Players = game:GetService("Players")
-    local ReplicatedStorage = game:GetService("ReplicatedStorage")
-    
-    local player = Players.LocalPlayer
-    local character = player.Character or player.CharacterAdded:Wait()
-    local hrp = character:WaitForChild("HumanoidRootPart")
-    
-    local targetPos = hrp.Position - Vector3.new(0, 50, 0)
-    
-    local args1 = {
-        "Solar",
-        "Unmatched Power of the Sun"
-    }
-    ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("DoClientMagic"):FireServer(unpack(args1))
-    
-    local args2 = {
-        "Solar",
-        "Unmatched Power of the Sun",
-        CFrame.new(targetPos.X, targetPos.Y, targetPos.Z, 1, 1, 1, 1, 1, 1, 1, 1, 1)
-    }
-    ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("DoMagic"):InvokeServer(unpack(args2))
-    
-    print("Solar Ult Stun executed")
+-- SOLAR ULT STUN
+local ssOn=false
+local function fireSS()
+local c=plr.Character or plr.CharacterAdded:Wait()
+local h=c:WaitForChild("HumanoidRootPart")
+local tp=h.Position-Vector3.new(0,50,0)
+remotes.DoClientMagic:FireServer("Solar","Unmatched Power of the Sun")
+remotes.DoMagic:InvokeServer("Solar","Unmatched Power of the Sun",CFrame.new(tp.X,tp.Y,tp.Z,1,1,1,1,1,1,1,1,1))
 end
 
-------------------------------------------------
--- UNLOCK ULTIMATE UPDATED FUNCTION
-------------------------------------------------
-local function UnblockUltimate()
-    local Remotes = game:GetService("ReplicatedStorage"):WaitForChild("Remotes")
-    local argsVisual = {"Darkness", "Void of Terror"}
-    local argsLogic = {"Darkness", "Void of Terror", nil}
-
-    Remotes.DoClientMagic:FireServer(unpack(argsVisual))
-    task.spawn(function() Remotes.DoMagic:InvokeServer(unpack(argsLogic)) end)
-    
-    task.wait(0.1)
-
-    Remotes.DoClientMagic:FireServer(unpack(argsVisual))
-    task.spawn(function() Remotes.DoMagic:InvokeServer(unpack(argsLogic)) end)
+-- UNLOCK ULTIMATE
+local function unblockUlt()
+local args1={"Darkness","Void of Terror"}
+local args2={"Darkness","Void of Terror",nil}
+remotes.DoClientMagic:FireServer(unpack(args1))
+task.spawn(function()remotes.DoMagic:InvokeServer(unpack(args2))end)
+task.wait(0.1)
+remotes.DoClientMagic:FireServer(unpack(args1))
+task.spawn(function()remotes.DoMagic:InvokeServer(unpack(args2))end)
 end
 
-------------------------------------------------
--- ANTI BLINDNESS FUNCTION
-------------------------------------------------
-local antiBlindnessActive = false
-local antiBlindnessConnection = nil
-local playerGuiConnection = nil
-local lightingConnection = nil
+-- ANTI BLINDNESS
+local abOn=false
+local abPlr=nil
+local abLight=nil
 
-local function enableAntiBlindness()
-    if antiBlindnessActive then 
-        disableAntiBlindness()
-        return
-    end
-    antiBlindnessActive = true
-    
-    local Players = game:GetService("Players")
-    local Lighting = game:GetService("Lighting")
-    local RunService = game:GetService("RunService")
-    
-    local LocalPlayer = Players.LocalPlayer
-    local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
-    
-    local function DestroyBlindGUI(child)
-        if not child then return end
-        
-        if child.Name == "Distort" or child.Name == "ScreenGui" then
-            task.wait()
-            child:Destroy() 
-            print("Anti Blindness - Removed: " .. child.Name)
-        end
-    end
-    
-    local function CleanLightingEffects()
-        for _, effect in pairs(Lighting:GetChildren()) do
-            if effect:IsA("BlurEffect") or effect:IsA("ColorCorrectionEffect") then
-                effect:Destroy()
-            end
-        end
-    end
-    
-    for _, child in pairs(PlayerGui:GetChildren()) do
-        DestroyBlindGUI(child)
-    end
-    
-    playerGuiConnection = PlayerGui.ChildAdded:Connect(function(child)
-        DestroyBlindGUI(child)
-    end)
-    
-    CleanLightingEffects()
-    
-    Lighting.Brightness = 2.5
-    Lighting.ClockTime = 14
-    Lighting.FogEnd = 100000
-    Lighting.OutdoorAmbient = Color3.fromRGB(150, 150, 150)
-    
-    lightingConnection = RunService.RenderStepped:Connect(function()
-        Lighting.Brightness = 2.5
-        Lighting.ClockTime = 14
-        Lighting.FogEnd = 100000
-        Lighting.OutdoorAmbient = Color3.fromRGB(150, 150, 150)
-        CleanLightingEffects()
-    end)
-    
-    print("Anti Blindness enabled - Brightness increased")
-    antiBlindnessBtn.BackgroundColor3 = Color3.fromRGB(60,140,60)
-    antiBlindnessBtn.TextColor3 = Color3.new(1,1,1)
-    task.wait(0.2)
-    antiBlindnessBtn.BackgroundColor3 = Color3.fromRGB(45,45,45)
+abBtn.MouseButton1Click:Connect(function()
+if abOn then
+if abLight then abLight:Disconnect()abLight=nil end
+if abPlr then abPlr:Disconnect()abPlr=nil end
+abOn=false
+return
 end
 
-local function disableAntiBlindness()
-    if not antiBlindnessActive then return end
-    antiBlindnessActive = false
-    
-    if lightingConnection then
-        lightingConnection:Disconnect()
-        lightingConnection = nil
-    end
-    
-    if playerGuiConnection then
-        playerGuiConnection:Disconnect()
-        playerGuiConnection = nil
-    end
-    
-    if antiBlindnessConnection then
-        antiBlindnessConnection:Disconnect()
-        antiBlindnessConnection = nil
-    end
-    
-    print("Anti Blindness disabled")
-    antiBlindnessBtn.BackgroundColor3 = Color3.fromRGB(45,45,45)
-    antiBlindnessBtn.TextColor3 = Color3.new(1,1,1)
+abOn=true
+
+local pg=plr:WaitForChild("PlayerGui")
+local function kill(c)
+if c and(c.Name=="Distort"or c.Name=="ScreenGui")then
+task.wait()
+c:Destroy()
+end
 end
 
-antiBlindnessBtn.MouseButton1Click:Connect(function()
-    enableAntiBlindness()
+for _,c in ipairs(pg:GetChildren())do kill(c)end
+abPlr=pg.ChildAdded:Connect(kill)
+
+for _,e in ipairs(LS:GetChildren())do
+if e:IsA("BlurEffect")or e:IsA("ColorCorrectionEffect")then e:Destroy()end
+end
+
+LS.Brightness=2.5
+LS.ClockTime=14
+LS.FogEnd=100000
+LS.OutdoorAmbient=Color3.fromRGB(150,150,150)
+
+abLight=RUS.RenderStepped:Connect(function()
+LS.Brightness=2.5
+LS.ClockTime=14
+LS.FogEnd=100000
+LS.OutdoorAmbient=Color3.fromRGB(150,150,150)
+for _,e in ipairs(LS:GetChildren())do
+if e:IsA("BlurEffect")or e:IsA("ColorCorrectionEffect")then e:Destroy()end
+end
+end)
 end)
 
-------------------------------------------------
--- PLAY SOUND VARIABLES
-------------------------------------------------
-local soundLoopOn = false
-local soundLoopTask = nil
-local loopEnabled = false
-local loopDelay = 10
-
-local nukeLoopOn = false
-local nukeLoopTask = nil
-local nukeLoopEnabled = false
-local nukeLoopDelay = 5
-
-noBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
-yesBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
-nukeNoBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
-nukeYesBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
-
-yesBtn.MouseButton1Click:Connect(function()
-    loopEnabled = true
-    yesBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 60)
-    noBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+-- ANTI TECH-TP TOGGLE
+local atpOn=false
+local atpTask=nil
+local function tATP(b,s)
+s=not s
+b.Text="Anti Tech-TP"..(s and" [ON]"or" [OFF]")
+b.BackgroundColor3=s and Color3.fromRGB(0,0,0)or Color3.fromRGB(30,30,30)
+b.BackgroundTransparency=s and 0.3 or 0.85
+b.TextColor3=Color3.fromRGB(255,255,255)
+return s
+end
+atpTog.MouseButton1Click:Connect(function()
+atpOn=tATP(atpTog,atpOn)
+if atpOn then
+atpTask=task.spawn(function()
+while atpOn do
+local sink=Instance.new("Folder")
+sink.Name="_ClientSink"
+sink.Parent=nil
+for _,obj in ipairs(WS:GetDescendants())do
+if obj.Name=="LightDisc"or obj.Name=="BoltPart"or obj.Name=="DeadlyDisc"then
+task.spawn(function()
+for _,d in ipairs(obj:GetDescendants())do
+if d:IsA("ParticleEmitter")or d:IsA("Beam")or d:IsA("Trail")then d.Enabled=false
+elseif d:IsA("Sound")then d:Stop()
+elseif d:IsA("BasePart")then d.Anchored=true d.CanCollide=false d.Transparency=1 d.Velocity=Vector3.zero d.RotVelocity=Vector3.zero end
+end
+obj.Parent=sink
+end)
+end
+end
+task.wait(0.1)
+end
+end)
+elseif atpTask then task.cancel(atpTask)atpTask=nil end
 end)
 
-noBtn.MouseButton1Click:Connect(function()
-    loopEnabled = false
-    yesBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
-    noBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+-- PLAY SOUND
+local function fireChoir()
+local id=sBox.Text
+if id==""then return end
+if not id:find("^rbxassetid://")then id="rbxassetid://"..id end
+for _,a in ipairs(RS:GetDescendants())do
+if a:IsA("Sound")and a.SoundId==id then a:Stop()a.TimePosition=0 a:Play()end
+end
+end
+
+psBtn.MouseButton1Click:Connect(function()
+if sBox.Text==""then return end
+fireChoir()
 end)
 
-nukeYesBtn.MouseButton1Click:Connect(function()
-    nukeLoopEnabled = true
-    nukeYesBtn.BackgroundColor3 = Color3.fromRGB(60, 200, 60)
-    nukeNoBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+-- NUKE AUDIO
+naBtn.MouseButton1Click:Connect(function()
+for _,a in ipairs(RS:GetDescendants())do if a:IsA("Sound")then a:Play()end end
 end)
 
-nukeNoBtn.MouseButton1Click:Connect(function()
-    nukeLoopEnabled = false
-    nukeYesBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
-    nukeNoBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
-end)
-
-soundIdXButton.MouseButton1Click:Connect(function()
-    soundIdTextBox.Text = ""
-end)
-
-------------------------------------------------
 -- STATE
-------------------------------------------------
-local blazeOn = false
-local natureOn = false
-local angelUltOn = false
-local illusionOn = false
-local angelFlingOn = false
-local solarBlastOn = false
-local genesisRayOn = false
-local lightningBarrageOn = false
-local orbitalStrikeOn = false
-local crystalDispersionOn = false
-local angelUltAutomatedOn = false
-local resetCharOn = false
-local unlockUltimateOn = false
-local punchAuraOn = false
-local bulletsOn = false
-local antiVoidOn = false
-local antiExploitsOn = false
-local infTimeAoEOn = false -- New state
+bOn,nOn,aOn,iOn,afOn,sbOn,grOn=false,false,false,false,false,false,false
+lbOn,osOn,cdOn,aaOn,rcOn,uuOn=false,false,false,false,false,false
+paOn,buOn,avOn,aeOn=false,false,false,false
+local INF=100000000000000
+local afDb=false
+paL,lbL,osL,cdL,aaL,avL,aeC=nil,nil,nil,nil,nil,nil,nil
+svPos=nil
 
-local INF = 100000000000000
-local angelFlingDebounce = false
-
-local punchAuraLoop = nil
-local bulletsLoop = nil
-local lightningBarrageLoop = nil
-local orbitalStrikeLoop = nil
-local crystalDispersionLoop = nil
-local angelUltAutomatedLoop = nil
-local antiVoidLoop = nil
-local antiExploitsConnection = nil
-
-local savedPosition = nil
-
-------------------------------------------------
--- TOGGLE LOGIC
-------------------------------------------------
-local function toggle(btn, state)
-    state = not state
-    btn.Text = btn.Text:match("^[^[]+") .. (state and " [ON]" or " [OFF]")
-    btn.BackgroundColor3 = state and Color3.fromRGB(60,140,60) or Color3.fromRGB(120,40,40)
-    return state
+-- TOGGLE
+local function tgl(b,s)
+s=not s
+local name=b.Text:match("^[^[]+")
+b.Text=name..(s and" [ON]"or" [OFF]")
+b.BackgroundColor3=s and Color3.fromRGB(0,0,0)or Color3.fromRGB(30,30,30)
+b.BackgroundTransparency=s and 0.3 or 0.85
+b.TextColor3=Color3.fromRGB(255,255,255)
+return s
 end
+bTog.MouseButton1Click:Connect(function()bOn=tgl(bTog,bOn)end)
+nTog.MouseButton1Click:Connect(function()nOn=tgl(nTog,nOn)end)
+aTog.MouseButton1Click:Connect(function()aOn=tgl(aTog,aOn)end)
+iTog.MouseButton1Click:Connect(function()iOn=tgl(iTog,iOn)end)
+afTog.MouseButton1Click:Connect(function()afOn=tgl(afTog,afOn)end)
+sbTog.MouseButton1Click:Connect(function()sbOn=tgl(sbTog,sbOn)end)
+grTog.MouseButton1Click:Connect(function()grOn=tgl(grTog,grOn)end)
+ssTog.MouseButton1Click:Connect(function()ssOn=tgl(ssTog,ssOn)end)
+iaTog.MouseButton1Click:Connect(function()iaOn=tgl(iaTog,iaOn)end)
+rcTog.MouseButton1Click:Connect(function()rcOn=tgl(rcTog,rcOn)end)
+uuTog.MouseButton1Click:Connect(function()uuOn=tgl(uuTog,uuOn)end)
 
-blazeToggle.MouseButton1Click:Connect(function()
-    blazeOn = toggle(blazeToggle, blazeOn)
+-- FUNCTIONS
+local function gHRP()local p=P:FindFirstChild(tName)return p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")end
+local function gP()return P:FindFirstChild(tName)end
+
+local function fB()local h=gHRP()if h then remotes.DoClientMagic:FireServer("Fire","Blaze Column")remotes.DoMagic:InvokeServer("Fire","Blaze Column",h.CFrame)end end
+local function fAU()local p=gP()if p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")then local h=p.Character.HumanoidRootPart remotes.DoClientMagic:FireServer("Angel","Arcane Guardian")remotes.DoMagic:InvokeServer("Angel","Arcane Guardian",h.CFrame*CFrame.new(0,38,0))end end
+local function fIT()local h=gHRP()if not h then return end local c=plr.Character if not c or not c:FindFirstChild("HumanoidRootPart")then return end local m=c.HumanoidRootPart local o=m.CFrame if iMode=="Heaven"then m.CFrame=CFrame.new(-112822771712,121121333248,2197775616)+Vector3.new(0,5,0)task.wait(0.4)remotes.DoClientMagic:FireServer("Illusion","Illusive Atake")remotes.DoMagic:InvokeServer("Illusion","Illusive Atake",h.CFrame)m.CFrame=o else remotes.DoClientMagic:FireServer("Illusion","Illusive Atake")remotes.DoMagic:InvokeServer("Illusion","Illusive Atake",h.CFrame)end end
+local function fAF()if not afOn or afDb then return end local c=plr.Character local r=c and c:FindFirstChild("HumanoidRootPart")if not r then return end afDb=true r.CFrame=r.CFrame+Vector3.new(0,12,0)task.wait(0.1)if c.Parent and r.Parent then r.CFrame=r.CFrame+Vector3.new(0,2,0)end task.wait(0.2)remotes.DoClientMagic:FireServer("Angel","Divine Arrow")task.spawn(function()remotes.DoMagic:InvokeServer("Angel","Divine Arrow",{charge=INF,mouse=mouse.Hit.Position})end)task.wait(0.5)afDb=false end
+local function fSB()local c=plr.Character if c and c:FindFirstChild("HumanoidRootPart")then remotes.DoClientMagic:FireServer("Solar","Double Ray")remotes.DoMagic:InvokeServer("Solar","Double Ray",CFrame.new(c.HumanoidRootPart.Position,mouse.Hit.p))end end
+local function fGR()local c=plr.Character if c and c:FindFirstChild("HumanoidRootPart")then remotes.DoClientMagic:FireServer("Time","Genesis Ray",c.HumanoidRootPart.Position)task.spawn(function()remotes.DoMagic:InvokeServer("Time","Genesis Ray",{charge=0,lv=Vector3.new(0,0,0)})end)end end
+local function fRC()if not rcOn then return end local c=plr.Character if not c then return end local h=c:FindFirstChild("HumanoidRootPart")if not h then return end local s=h.CFrame c:BreakJoints()local n=plr.CharacterAdded:Wait()local nh=n:WaitForChild("HumanoidRootPart")nh.CFrame=s end
+local function fUU()if not uuOn then return end unblockUlt()end
+
+local function fCD()local p=P:FindFirstChild(tName)if p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")then local h=p.Character.HumanoidRootPart remotes.DoClientMagic:FireServer("Crystal","Luminous Dispersion")remotes.DoMagic:InvokeServer("Crystal","Luminous Dispersion",{Radius=100000,LastPosition=h.Position})end end
+cdTog.MouseButton1Click:Connect(function()
+cdOn=tgl(cdTog,cdOn)
+if cdOn then cdL=task.spawn(function()while cdOn do fCD()task.wait(0.5)end end)
+elseif cdL then task.cancel(cdL)cdL=nil end
 end)
 
-natureToggle.MouseButton1Click:Connect(function()
-    natureOn = toggle(natureToggle, natureOn)
+-- ANTI VOID
+avTog.MouseButton1Click:Connect(function()
+avOn=not avOn
+avTog.Text="Anti Void "..(avOn and"[ON]"or"[OFF]")
+avTog.BackgroundColor3=avOn and Color3.fromRGB(0,0,0)or Color3.fromRGB(30,30,30)
+avTog.BackgroundTransparency=avOn and 0.3 or 0.85
+avTog.TextColor3=Color3.fromRGB(255,255,255)
+if avOn then
+avL=RUS.Heartbeat:Connect(function()
+if not avOn then return end
+local c=plr.Character
+local h=c and c:FindFirstChild("HumanoidRootPart")
+if h and h.Position.Y<WS.FallenPartsDestroyHeight+50 then
+h.CFrame=CFrame.new(h.Position.X,WS.FallenPartsDestroyHeight+60,h.Position.Z)
+h.Velocity=Vector3.zero
+end
+end)
+elseif avL then avL:Disconnect()avL=nil end
 end)
 
-angelUltToggle.MouseButton1Click:Connect(function()
-    angelUltOn = toggle(angelUltToggle, angelUltOn)
+-- PUNCH AURA
+paTog.MouseButton1Click:Connect(function()
+paOn=not paOn
+paTog.Text="Punch Aura "..(paOn and"[ON]"or"[OFF]")
+paTog.BackgroundColor3=paOn and Color3.fromRGB(0,0,0)or Color3.fromRGB(30,30,30)
+paTog.BackgroundTransparency=paOn and 0.3 or 0.85
+paTog.TextColor3=Color3.fromRGB(255,255,255)
+if paOn then
+paL=RUS.RenderStepped:Connect(function()
+if not paOn then return end
+local mPos=plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")and plr.Character.HumanoidRootPart.Position
+if not mPos then return end
+for _,p in ipairs(P:GetPlayers())do
+if p~=plr and p.Character and p.Character:FindFirstChild("HumanoidRootPart")then
+local h=p.Character:FindFirstChild("Humanoid")
+if h and h.Health>0 and(p.Character.HumanoidRootPart.Position-mPos).Magnitude<25 then
+local cr=remotes:FindFirstChild("Combat")
+if cr then cr:FireServer(p.Character)end
+end
+end
+end
+end)
+elseif paL then paL:Disconnect()paL=nil end
 end)
 
-illusionToggle.MouseButton1Click:Connect(function()
-    illusionOn = toggle(illusionToggle, illusionOn)
+-- INF BULLETS
+ibTog.MouseButton1Click:Connect(function()
+buOn=tgl(ibTog,buOn)
 end)
-
-angelFlingToggle.MouseButton1Click:Connect(function()
-    angelFlingOn = toggle(angelFlingToggle, angelFlingOn)
-end)
-
-solarBlastToggle.MouseButton1Click:Connect(function()
-    solarBlastOn = toggle(solarBlastToggle, solarBlastOn)
-end)
-
-genesisRayToggle.MouseButton1Click:Connect(function()
-    genesisRayOn = toggle(genesisRayToggle, genesisRayOn)
-end)
-
-solarUltStunToggle.MouseButton1Click:Connect(function()
-    solarUltStunOn = toggle(solarUltStunToggle, solarUltStunOn)
-end)
-
-infTimeAoEToggle.MouseButton1Click:Connect(function()
-    infTimeAoEOn = toggle(infTimeAoEToggle, infTimeAoEOn)
-end)
-
-resetCharToggle.MouseButton1Click:Connect(function()
-    resetCharOn = toggle(resetCharToggle, resetCharOn)
-end)
-
-unlockUltimateToggle.MouseButton1Click:Connect(function()
-    unlockUltimateOn = toggle(unlockUltimateToggle, unlockUltimateOn)
-end)
-
-------------------------------------------------
--- CRYSTAL DISPERSION FUNCTION
-------------------------------------------------
-local function fireCrystalDispersion()
-    local targetPlayer = Players:FindFirstChild(targetName)
-    if not targetPlayer or not targetPlayer.Character or not targetPlayer.Character:FindFirstChild("HumanoidRootPart") then
-        return
-    end
-    
-    local targetHRP = targetPlayer.Character.HumanoidRootPart
-    
-    remotes.DoClientMagic:FireServer("Crystal", "Luminous Dispersion")
-    remotes.DoMagic:InvokeServer("Crystal", "Luminous Dispersion", {
-        Radius = 100000, 
-        LastPosition = targetHRP.Position
-    })
-end
-
-local function startCrystalDispersion()
-    crystalDispersionLoop = task.spawn(function()
-        while crystalDispersionOn do
-            fireCrystalDispersion()
-            task.wait(0.5)
-        end
-    end)
-end
-
-crystalDispersionToggle.MouseButton1Click:Connect(function()
-    crystalDispersionOn = toggle(crystalDispersionToggle, crystalDispersionOn)
-    
-    if crystalDispersionOn then
-        startCrystalDispersion()
-    elseif crystalDispersionLoop then
-        task.cancel(crystalDispersionLoop)
-        crystalDispersionLoop = nil
-    end
-end)
-
-------------------------------------------------
--- ANGEL FLING FUNCTION
-------------------------------------------------
-local function castAngelFling()
-    if not angelFlingOn or angelFlingDebounce then return end
-    
-    local char = player.Character
-    local root = char and char:FindFirstChild("HumanoidRootPart")
-    
-    if not root then 
-        return 
-    end
-    
-    angelFlingDebounce = true
-    
-    root.CFrame = root.CFrame + Vector3.new(0, 12, 0)
-    task.wait(0.1)
-    
-    if char.Parent and root.Parent then
-        root.CFrame = root.CFrame + Vector3.new(0, 2, 0)
-    end
-    task.wait(0.2)
-    
-    local targetPos = mouse.Hit.Position
-
-    remotes.DoClientMagic:FireServer("Angel", "Divine Arrow")
-    
-    task.spawn(function()
-        remotes.DoMagic:InvokeServer("Angel", "Divine Arrow", {
-            charge = INF,
-            mouse = targetPos
-        })
-    end)
-    
-    task.wait(0.5)
-    angelFlingDebounce = false
-end
-
-------------------------------------------------
--- FIRE FUNCTIONS
-------------------------------------------------
-local function getTargetHRP()
-    local p = Players:FindFirstChild(targetName)
-    return p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-end
-
-local function getTargetPlayer()
-    return Players:FindFirstChild(targetName)
-end
-
-local function fireBlaze()
-    local hrp = getTargetHRP()
-    if not hrp then return end
-    remotes.DoClientMagic:FireServer("Fire","Blaze Column")
-    remotes.DoMagic:InvokeServer("Fire","Blaze Column",hrp.CFrame)
-end
-
-local function natureSnipe()
-    local targetHRP = getTargetHRP()
-    if not targetHRP then return end
-    local char = player.Character
-    if not char then return end
-    local myHRP = char:FindFirstChild("HumanoidRootPart")
-    if not myHRP then return end
-    local originalCFrame = myHRP.CFrame
-    local originalCameraType = camera.CameraType
-    local originalCameraSubject = camera.CameraSubject
-    camera.CameraType = Enum.CameraType.Attach
-    camera.CameraSubject = targetHRP
-    local platform = Instance.new("Part", Workspace)
-    platform.Size = Vector3.new(12,1,12)
-    platform.Anchored = true
-    platform.CanCollide = true
-    platform.Transparency = 1
-    platform.CFrame = CFrame.new(targetHRP.Position + Vector3.new(0,130,0))
-    myHRP.CFrame = platform.CFrame + Vector3.new(0,5,0)
-    task.wait(0.25)
-    remotes.DoClientMagic:FireServer("Nature","Nature's Essence")
-    remotes.DoMagic:InvokeServer("Nature","Nature's Essence",CFrame.new(myHRP.Position,targetHRP.Position))
-    task.wait(0.15)
-    platform:Destroy()
-    myHRP.CFrame = originalCFrame
-    camera.CameraSubject = char:FindFirstChildWhichIsA("Humanoid") or myHRP
-    camera.CameraType = originalCameraType
-end
-
-local function fireAngelUlt()
-    local targetPlayer = getTargetPlayer()
-    if not targetPlayer or not targetPlayer.Character or not targetPlayer.Character:FindFirstChild("HumanoidRootPart") then
-        return
-    end
-    
-    local targetHRP = targetPlayer.Character.HumanoidRootPart
-    local heightOffset = 38
-    local spawnCFrame = targetHRP.CFrame * CFrame.new(0, heightOffset, 0)
-    
-    remotes.DoClientMagic:FireServer("Angel", "Arcane Guardian")
-    remotes.DoMagic:InvokeServer("Angel", "Arcane Guardian", spawnCFrame)
-end
-
-local function fireIllusionTeleport()
-    local targetHRP = getTargetHRP()
-    if not targetHRP then return end
-    local char = player.Character
-    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
-    local myHRP = char.HumanoidRootPart
-    local originalCFrame = myHRP.CFrame
-
-    if illusionMode == "Heaven" then
-        local heavenCFrame = CFrame.new(-112822771712, 121121333248, 2197775616)
-        myHRP.CFrame = heavenCFrame + Vector3.new(0,5,0)
-        task.wait(0.4)
-        remotes.DoClientMagic:FireServer("Illusion","Illusive Atake")
-        remotes.DoMagic:InvokeServer("Illusion","Illusive Atake",targetHRP.CFrame)
-        myHRP.CFrame = originalCFrame
-    else
-        remotes.DoClientMagic:FireServer("Illusion","Illusive Atake")
-        remotes.DoMagic:InvokeServer("Illusion","Illusive Atake",targetHRP.CFrame)
-    end
-end
-
-local function resetCharacter()
-    if not resetCharOn then return end
-    
-    local char = player.Character
-    if not char then return end
-    
-    local hrp = char:FindFirstChild("HumanoidRootPart")
-    if not hrp then return end
-    
-    local savedCFrame = hrp.CFrame
-    
-    char:BreakJoints()
-    
-    local newChar = player.CharacterAdded:Wait()
-    local newHRP = newChar:WaitForChild("HumanoidRootPart")
-    
-    newHRP.CFrame = savedCFrame
-end
-
-local function fireUnlockUltimate()
-    if not unlockUltimateOn then return end
-    UnblockUltimate()
-end
-
-local function fireSolarBlast()
-    local char = player.Character
-    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
-    
-    remotes.DoClientMagic:FireServer("Solar", "Double Ray")
-    remotes.DoMagic:InvokeServer("Solar", "Double Ray", CFrame.new(char.HumanoidRootPart.Position, mouse.Hit.p))
-end
-
-local function fireGenesisRay()
-    local char = player.Character
-    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
-    
-    local lv = Vector3.new(0,0,0)
-    local a = {
-        ["charge"] = 0, 
-        ["lv"] = -lv
-    }
-    
-    remotes.DoClientMagic:FireServer("Time", "Genesis Ray", char.HumanoidRootPart.Position)
-    task.spawn(function()
-        remotes.DoMagic:InvokeServer("Time", "Genesis Ray", a)
-    end)
-end
-
-------------------------------------------------
--- PLAY SOUND FUNCTION
-------------------------------------------------
-local function fireAngelicChoir()
-    local soundId = soundIdTextBox.Text
-    if soundId == "" then return end
-    
-    if not soundId:find("^rbxassetid://") then
-        soundId = "rbxassetid://" .. soundId
-    end
-    
-    for _, asset in ipairs(ReplicatedStorage:GetDescendants()) do
-        if asset:IsA("Sound") and asset.SoundId == soundId then
-            asset:Stop()
-            asset.TimePosition = 0
-            asset:Play()
-        end
-    end
-end
-
-local function startSoundLoop()
-    soundLoopTask = task.spawn(function()
-        while soundLoopOn do
-            fireAngelicChoir()
-            
-            local delayText = delayTextBox.Text
-            local delayNum = tonumber(delayText) or 10
-            loopDelay = math.max(0.1, delayNum)
-            
-            task.wait(loopDelay)
-        end
-    end)
-end
-
-playSoundBtn.MouseButton1Click:Connect(function()
-    if soundIdTextBox.Text == "" then return end
-    
-    fireAngelicChoir()
-    
-    if loopEnabled and not soundLoopOn then
-        soundLoopOn = true
-        startSoundLoop()
-    end
-end)
-
-loopBtn.MouseButton1Click:Connect(function()
-    if soundIdTextBox.Text == "" then return end
-    
-    if soundLoopOn then
-        soundLoopOn = false
-        if soundLoopTask then
-            task.cancel(soundLoopTask)
-            soundLoopTask = nil
-        end
-        loopBtn.BackgroundColor3 = Color3.fromRGB(220, 150, 200)
-    else
-        soundLoopOn = true
-        loopBtn.BackgroundColor3 = Color3.fromRGB(180, 100, 160)
-        startSoundLoop()
-    end
-end)
-
-delayTextBox:GetPropertyChangedSignal("Text"):Connect(function()
-    local delayText = delayTextBox.Text
-    local delayNum = tonumber(delayText)
-    
-    if delayNum and delayNum >= 0.1 then
-        loopDelay = delayNum
-    else
-        delayTextBox.Text = "10"
-        loopDelay = 10
-    end
-end)
-
-------------------------------------------------
--- NUKE AUDIO FUNCTION
-------------------------------------------------
-local ATTEMPT_REPLICATION = false
-local REMOTE_NAME = "PlaySound"
-
-local function fireAllAudio()
-    print("Scanning ReplicatedStorage for audio...")
-    local count = 0
-    
-    for _, asset in ipairs(ReplicatedStorage:GetDescendants()) do
-        if asset:IsA("Sound") then
-            count = count + 1
-            asset:Play()
-            
-            if ATTEMPT_REPLICATION then
-                local remote = ReplicatedStorage:FindFirstChild(REMOTE_NAME, true)
-                if remote and remote:IsA("RemoteEvent") then
-                    remote:FireServer(asset) 
-                end
-            end
-        end
-    end
-    
-    print("Fired " .. count .. " audio assets (Local).")
-end
-
-local function startNukeAudioLoop()
-    nukeLoopTask = task.spawn(function()
-        while nukeLoopOn do
-            fireAllAudio()
-            
-            local delayText = nukeDelayTextBox.Text
-            local delayNum = tonumber(delayText) or 5
-            nukeLoopDelay = math.max(0.1, delayNum)
-            
-            task.wait(nukeLoopDelay)
-        end
-    end)
-end
-
-nukeAudioBtn.MouseButton1Click:Connect(function()
-    fireAllAudio()
-    
-    if nukeLoopEnabled and not nukeLoopOn then
-        nukeLoopOn = true
-        startNukeAudioLoop()
-    end
-end)
-
-nukeLoopBtn.MouseButton1Click:Connect(function()
-    if nukeLoopOn then
-        nukeLoopOn = false
-        if nukeLoopTask then
-            task.cancel(nukeLoopTask)
-            nukeLoopTask = nil
-        end
-        nukeLoopBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
-    else
-        nukeLoopOn = true
-        nukeLoopBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
-        startNukeAudioLoop()
-    end
-end)
-
-nukeDelayTextBox:GetPropertyChangedSignal("Text"):Connect(function()
-    local delayText = nukeDelayTextBox.Text
-    local delayNum = tonumber(delayText)
-    
-    if delayNum and delayNum >= 0.1 then
-        nukeLoopDelay = delayNum
-    else
-        nukeDelayTextBox.Text = "5"
-        nukeLoopDelay = 5
-    end
-end)
-
-------------------------------------------------
--- ANTI VOID FUNCTION
-------------------------------------------------
-local function toggleAntiVoid()
-    antiVoidOn = not antiVoidOn
-    
-    if antiVoidOn then
-        antiVoidToggle.Text = "Anti Void [ON]"
-        antiVoidToggle.BackgroundColor3 = Color3.fromRGB(60,140,60)
-        
-        antiVoidLoop = RunService.Heartbeat:Connect(function()
-            if not antiVoidOn then return end
-            
-            local char = player.Character
-            if not char then return end
-            
-            local hrp = char:FindFirstChild("HumanoidRootPart")
-            if not hrp then return end
-            
-            local currentHeight = hrp.Position.Y
-            local destroyHeight = Workspace.FallenPartsDestroyHeight
-            local safetyHeight = destroyHeight + 50
-            
-            if currentHeight < safetyHeight then
-                local newPos = Vector3.new(
-                    hrp.Position.X,
-                    safetyHeight + 10,
-                    hrp.Position.Z
-                )
-                hrp.CFrame = CFrame.new(newPos)
-                hrp.Velocity = Vector3.new(0, 0, 0)
-                hrp.RotVelocity = Vector3.new(0, 0, 0)
-            end
-        end)
-        
-        print("Anti Void enabled - Constant teleport above void")
-    else
-        antiVoidToggle.Text = "Anti Void [OFF]"
-        antiVoidToggle.BackgroundColor3 = Color3.fromRGB(120,40,40)
-        
-        if antiVoidLoop then
-            antiVoidLoop:Disconnect()
-            antiVoidLoop = nil
-        end
-        
-        print("Anti Void disabled")
-    end
-end
-
-antiVoidToggle.MouseButton1Click:Connect(function()
-    toggleAntiVoid()
-end)
-
-------------------------------------------------
--- ANTI EXPLOITS FUNCTION
-------------------------------------------------
-local function toggleAntiExploits()
-    antiExploitsOn = not antiExploitsOn
-    
-    if antiExploitsOn then
-        antiExploitsToggle.Text = "Anti Exploits [ON]"
-        antiExploitsToggle.BackgroundColor3 = Color3.fromRGB(60,140,60)
-        
-        local char = player.Character
-        local root = char and char:FindFirstChild("HumanoidRootPart")
-        if root then
-            savedPosition = root.CFrame
-            print("Position saved for Anti Exploits")
-        end
-        
-        local function removeGyro()
-            if player.Character then
-                for _, v in ipairs(player.Character:GetDescendants()) do
-                    if v.Name == "EBG_VoidGyro" then
-                        v:Destroy()
-                    end
-                end
-            end
-        end
-        
-        removeGyro()
-        
-        antiExploitsConnection = RunService.RenderStepped:Connect(function()
-            if not antiExploitsOn then return end
-            
-            local char = player.Character
-            local root = char and char:FindFirstChild("HumanoidRootPart")
-            
-            if root then
-                if not root:FindFirstChild("EBG_VoidGyro") then
-                    local bg = Instance.new("BodyGyro")
-                    bg.Name = "EBG_VoidGyro"
-                    bg.MaxTorque = Vector3.new(0, 1000000, 0)
-                    bg.P = 1000000
-                    bg.CFrame = CFrame.new()
-                    bg.Parent = root
-                end
-                
-                local rX = math.random(-1000000, 1000000)
-                local rY = math.random(10000, 50000)
-                local rZ = math.random(-1000000, 1000000)
-                
-                root.CFrame = CFrame.new(rX, rY, rZ)
-                root.Velocity = Vector3.zero
-                root.RotVelocity = Vector3.zero
-            end
-        end)
-        
-        print("Anti Exploits enabled - Random teleport active")
-    else
-        antiExploitsToggle.Text = "Anti Exploits [OFF]"
-        antiExploitsToggle.BackgroundColor3 = Color3.fromRGB(120,40,40)
-        
-        if antiExploitsConnection then
-            antiExploitsConnection:Disconnect()
-            antiExploitsConnection = nil
-        end
-        
-        if player.Character then
-            for _, v in ipairs(player.Character:GetDescendants()) do
-                if v.Name == "EBG_VoidGyro" then
-                    v:Destroy()
-                end
-            end
-        end
-        
-        if savedPosition then
-            local char = player.Character
-            local root = char and char:FindFirstChild("HumanoidRootPart")
-            if root then
-                root.CFrame = savedPosition
-                root.Velocity = Vector3.zero
-                root.RotVelocity = Vector3.zero
-                print("Teleported back to saved position")
-            end
-            savedPosition = nil
-        end
-        
-        print("Anti Exploits disabled")
-    end
-end
-
-antiExploitsToggle.MouseButton1Click:Connect(function()
-    toggleAntiExploits()
-end)
-
-------------------------------------------------
--- INFINITE BULLETS UPDATED FUNCTIONALITY
-------------------------------------------------
-local holdingKey = false
-
--- Function to fire the remote
 local function fireClientData()
-    local ReplicatedStorage = game:GetService("ReplicatedStorage")
-    local remotes = ReplicatedStorage:WaitForChild("Remotes")
-    local clientDataRemote = remotes:WaitForChild("ClientData")
-    clientDataRemote:FireServer()
-    print("ClientData fired! High-defense state extended.")
+local cd=RS:WaitForChild("Remotes"):WaitForChild("ClientData")
+cd:FireServer()
 end
-
-infBulletsToggle.MouseButton1Click:Connect(function()
-    bulletsOn = toggle(infBulletsToggle, bulletsOn)
-    print("Infinite Bullets " .. (bulletsOn and "enabled" or "disabled") .. " - Hold N to use")
+local hKey=false
+UIS.InputBegan:Connect(function(i,g)
+if g then return end
+if i.KeyCode==Enum.KeyCode.N and buOn then
+hKey=true
+task.spawn(function()while hKey do fireClientData()task.wait(0)end end)
+end
 end)
+UIS.InputEnded:Connect(function(i)if i.KeyCode==Enum.KeyCode.N then hKey=false end end)
 
--- Detect key press for N
-UserInputService.InputBegan:Connect(function(input, gameProcessed)
-    if gameProcessed then return end
-    if input.KeyCode == Enum.KeyCode.N and bulletsOn then
-        holdingKey = true
-        -- Keep firing every 0 seconds while holding N
-        task.spawn(function()
-            while holdingKey do
-                fireClientData()
-                task.wait(0)
+-- ANTI EXPLOITS
+aeTog.MouseButton1Click:Connect(function()
+aeOn=not aeOn
+aeTog.Text="Anti Exploits "..(aeOn and"[ON]"or"[OFF]")
+aeTog.BackgroundColor3=aeOn and Color3.fromRGB(0,0,0)or Color3.fromRGB(30,30,30)
+aeTog.BackgroundTransparency=aeOn and 0.3 or 0.85
+aeTog.TextColor3=Color3.fromRGB(255,255,255)
+    if aeOn then
+        local c=plr.Character
+        local r=c and c:FindFirstChild("HumanoidRootPart")
+        if r then svPos=r.CFrame end
+        aeC=RUS.RenderStepped:Connect(function()
+            if not aeOn then return end
+            local c=plr.Character
+            local r=c and c:FindFirstChild("HumanoidRootPart")
+            if r then
+                r.CFrame=CFrame.new(math.random(-1000000,1000000),math.random(10000,50000),math.random(-1000000,1000000))
+                r.Velocity=Vector3.zero
             end
         end)
-    end
+    elseif aeC then aeC:Disconnect()aeC=nil if svPos and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")then plr.Character.HumanoidRootPart.CFrame=svPos end end
 end)
 
--- Detect key release
-UserInputService.InputEnded:Connect(function(input)
-    if input.KeyCode == Enum.KeyCode.N then
-        holdingKey = false
-    end
+-- AUTOMATED LOOPS
+lbTog.MouseButton1Click:Connect(function()
+lbOn=tgl(lbTog,lbOn)
+if lbOn then lbL=task.spawn(function()while lbOn do local p=gP()if p and p.Character and p.Character.PrimaryPart then local cf=p.Character.PrimaryPart.CFrame remotes.DoClientMagic:FireServer("Storm","Lightning Barrage")remotes.DoMagic:InvokeServer("Storm","Lightning Barrage",{Direction=CFrame.new(cf.Position-Vector3.new(0,60,0))*CFrame.Angles(1.57,0,0)})end task.wait(0.5)end end)
+elseif lbL then task.cancel(lbL)lbL=nil end
 end)
 
-------------------------------------------------
--- AUTOMATED FUNCTIONS
-------------------------------------------------
-local function startLightningBarrage()
-    lightningBarrageLoop = task.spawn(function()
-        while lightningBarrageOn do
-            local targetPlayer = getTargetPlayer()
-            if targetPlayer and targetPlayer.Character and targetPlayer.Character.PrimaryPart then
-                local char = targetPlayer.Character
-                local cf = char.PrimaryPart.CFrame
-                
-                remotes.DoClientMagic:FireServer("Storm", "Lightning Barrage")
-                remotes.DoMagic:InvokeServer("Storm", "Lightning Barrage", {
-                    Direction = CFrame.new(cf.Position - Vector3.new(0, 60, 0)) * CFrame.Angles(1.57, 0, 0)
-                })
-            end
-            task.wait(0.5)
-        end
-    end)
+osTog.MouseButton1Click:Connect(function()
+osOn=tgl(osTog,osOn)
+if osOn then osL=task.spawn(function()while osOn do local p=gP()if p and p.Character and p.Character.HumanoidRootPart then remotes.DoClientMagic:FireServer("Technology","Orbital Strike")remotes.DoMagic:InvokeServer("Technology","Orbital Strike",p.Character.HumanoidRootPart.CFrame)end task.wait(1)end end)
+elseif osL then task.cancel(osL)osL=nil end
+end)
+
+aaTog.MouseButton1Click:Connect(function()
+aaOn=tgl(aaTog,aaOn)
+if aaOn then aaL=task.spawn(function()while aaOn do fAU()task.wait(0.5)end end)
+elseif aaL then task.cancel(aaL)aaL=nil end
+end)
+
+-- ANTI ACE
+aaBtn.MouseButton1Click:Connect(function()
+local rs=remotes:FindFirstChild("ReverseSpeed")
+if rs then rs:Destroy()end
+remotes.ChildAdded:Connect(function(c)if c.Name=="ReverseSpeed"then RUS.RenderStepped:Wait()c:Destroy()end end)
+end)
+
+-- INF STAM
+isBtn.MouseButton1Click:Connect(function()
+task.spawn(function()
+while task.wait(0.5)do
+remotes.PlayerData:FireServer("Running",false)
+end
+end)
+end)
+
+-- TAB SWITCH (4 tabs)
+local function st()
+tS.Visible=true
+iS.Visible=false
+aS.Visible=false
+mS.Visible=false
+tTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+tTab.BackgroundTransparency=0.3
+iTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+iTab.BackgroundTransparency=0.4
+aTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+aTab.BackgroundTransparency=0.4
+mTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+mTab.BackgroundTransparency=0.4
 end
 
-local function startOrbitalStrike()
-    orbitalStrikeLoop = task.spawn(function()
-        while orbitalStrikeOn do
-            local targetPlayer = getTargetPlayer()
-            if targetPlayer and targetPlayer.Character and targetPlayer.Character.HumanoidRootPart then
-                remotes.DoClientMagic:FireServer("Technology", "Orbital Strike")
-                remotes.DoMagic:InvokeServer(
-                    "Technology",
-                    "Orbital Strike",
-                    targetPlayer.Character.HumanoidRootPart.CFrame
-                )
-            end
-            task.wait(1)
-        end
-    end)
+local function si()
+tS.Visible=false
+iS.Visible=true
+aS.Visible=false
+mS.Visible=false
+tTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+tTab.BackgroundTransparency=0.4
+iTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+iTab.BackgroundTransparency=0.3
+aTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+aTab.BackgroundTransparency=0.4
+mTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+mTab.BackgroundTransparency=0.4
 end
 
-local function startAngelUltAutomated()
-    angelUltAutomatedLoop = task.spawn(function()
-        while angelUltAutomatedOn do
-            fireAngelUlt()
-            task.wait(0.5)
-        end
-    end)
+local function sa()
+tS.Visible=false
+iS.Visible=false
+aS.Visible=true
+mS.Visible=false
+tTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+tTab.BackgroundTransparency=0.4
+iTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+iTab.BackgroundTransparency=0.4
+aTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+aTab.BackgroundTransparency=0.3
+mTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+mTab.BackgroundTransparency=0.4
 end
 
-lightningBarrageToggle.MouseButton1Click:Connect(function()
-    lightningBarrageOn = toggle(lightningBarrageToggle, lightningBarrageOn)
-    
-    if lightningBarrageOn then
-        startLightningBarrage()
-    elseif lightningBarrageLoop then
-        task.cancel(lightningBarrageLoop)
-        lightningBarrageLoop = nil
-    end
-end)
-
-orbitalStrikeToggle.MouseButton1Click:Connect(function()
-    orbitalStrikeOn = toggle(orbitalStrikeToggle, orbitalStrikeOn)
-    
-    if orbitalStrikeOn then
-        startOrbitalStrike()
-    elseif orbitalStrikeLoop then
-        task.cancel(orbitalStrikeLoop)
-        orbitalStrikeLoop = nil
-    end
-end)
-
-angelUltAutomatedToggle.MouseButton1Click:Connect(function()
-    angelUltAutomatedOn = toggle(angelUltAutomatedToggle, angelUltAutomatedOn)
-    
-    if angelUltAutomatedOn then
-        startAngelUltAutomated()
-    elseif angelUltAutomatedLoop then
-        task.cancel(angelUltAutomatedLoop)
-        angelUltAutomatedLoop = nil
-    end
-end)
-
-------------------------------------------------
--- MISC FUNCTIONS
-------------------------------------------------
-antiAceBtn.MouseButton1Click:Connect(function()
-    local ReverseSpeed = remotes:FindFirstChild("ReverseSpeed")
-    
-    print("sped executor reverspeed destroy!!")
-    
-    if ReverseSpeed then
-        ReverseSpeed:Destroy()
-        print("deleted reversespeed")
-    end
-    
-    remotes.ChildAdded:Connect(function(child)
-        if child.Name == "ReverseSpeed" then
-            RunService.RenderStepped:Wait()
-            child:Destroy()
-            print("blocked reversespeed attempt")
-        end
-    end)
-    
-    antiAceBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
-    task.wait(0.1)
-    antiAceBtn.BackgroundColor3 = Color3.fromRGB(45,45,45)
-end)
-
-infStamBtn.MouseButton1Click:Connect(function()
-    task.spawn(function()
-        while task.wait(0.5) do
-            remotes.PlayerData:FireServer("Running", false)
-        end
-    end)
-    infStamBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
-    task.wait(0.1)
-    infStamBtn.BackgroundColor3 = Color3.fromRGB(45,45,45)
-end)
-
-antiTPBtn.MouseButton1Click:Connect(function()
-    task.spawn(function()
-        while true do
-            local Sink = Instance.new("Folder")
-            Sink.Name = "_ClientSink"
-            Sink.Parent = nil
-            for _, obj in ipairs(Workspace:GetDescendants()) do
-                if obj.Name == "LightDisc" or obj.Name == "BoltPart" or obj.Name == "DeadlyDisc" then
-                    task.spawn(function()
-                        for _, d in ipairs(obj:GetDescendants()) do
-                            if d:IsA("ParticleEmitter") or d:IsA("Beam") or d:IsA("Trail") then
-                                d.Enabled = false
-                            elseif d:IsA("Sound") then
-                                d:Stop()
-                            elseif d:IsA("BasePart") then
-                                d.Anchored = true
-                                d.CanCollide = false
-                                d.Transparency = 1
-                                d.Velocity = Vector3.zero
-                                d.RotVelocity = Vector3.zero
-                            end
-                        end
-                        obj.Parent = Sink
-                    end)
-                end
-            end
-            task.wait(0.1)
-        end
-    end)
-    antiTPBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
-    task.wait(0.1)
-    antiTPBtn.BackgroundColor3 = Color3.fromRGB(45,45,45)
-end)
-
-local function togglePunchAura()
-    punchAuraOn = not punchAuraOn
-    
-    if punchAuraOn then
-        punchAuraToggle.Text = "Punch Aura [ON]"
-        punchAuraToggle.BackgroundColor3 = Color3.fromRGB(60,140,60)
-        
-        punchAuraLoop = RunService.RenderStepped:Connect(function()
-            if not punchAuraOn then return end
-            
-            local MAX_DISTANCE = 100
-            local closestDist = MAX_DISTANCE
-            local targetChar = nil
-            
-            if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
-                local myPos = player.Character.HumanoidRootPart.Position
-
-                for _, p in ipairs(Players:GetPlayers()) do
-                    if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-                        local hum = p.Character:FindFirstChild("Humanoid")
-                        if hum and hum.Health > 0 then
-                            local dist = (p.Character.HumanoidRootPart.Position - myPos).Magnitude
-                            if dist < closestDist then
-                                closestDist = dist
-                                targetChar = p.Character
-                            end
-                        end
-                    end
-                end
-                
-                if targetChar then
-                    local CombatRemote = remotes:FindFirstChild("Combat")
-                    if CombatRemote then
-                        CombatRemote:FireServer(targetChar)
-                    end
-                end
-            end
-        end)
-        
-        print("Punch Aura enabled")
-    else
-        punchAuraToggle.Text = "Punch Aura [OFF]"
-        punchAuraToggle.BackgroundColor3 = Color3.fromRGB(120,40,40)
-        
-        if punchAuraLoop then
-            punchAuraLoop:Disconnect()
-            punchAuraLoop = nil
-        end
-        
-        print("Punch Aura disabled")
-    end
+local function sm()
+tS.Visible=false
+iS.Visible=false
+aS.Visible=false
+mS.Visible=true
+tTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+tTab.BackgroundTransparency=0.4
+iTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+iTab.BackgroundTransparency=0.4
+aTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+aTab.BackgroundTransparency=0.4
+mTab.BackgroundColor3=Color3.fromRGB(30,30,30)
+mTab.BackgroundTransparency=0.3
 end
 
-punchAuraToggle.MouseButton1Click:Connect(function()
-    togglePunchAura()
+tTab.MouseButton1Click:Connect(st)
+iTab.MouseButton1Click:Connect(si)
+aTab.MouseButton1Click:Connect(sa)
+mTab.MouseButton1Click:Connect(sm)
+st()
+
+-- KEYBINDS POPUP
+local kbOpen=false
+local kbPop=nil
+local kbBtn=Instance.new("TextButton",frame)
+kbBtn.Size=UDim2.new(0,70,0,20)
+kbBtn.Position=UDim2.new(1,-75,1,-25)
+kbBtn.Text="Keybinds"
+kbBtn.Font=Enum.Font.GothamBold
+kbBtn.TextSize=11
+kbBtn.TextColor3=Color3.fromRGB(255,255,255)
+kbBtn.BackgroundColor3=Color3.fromRGB(30,30,30)
+kbBtn.BackgroundTransparency=0.85
+kbBtn.AutoButtonColor=false
+Instance.new("UICorner",kbBtn).CornerRadius=UDim.new(0,4)
+kbBtn.TextStrokeColor3=Color3.fromRGB(0,0,0)
+kbBtn.TextStrokeTransparency=0.2
+kbBtn.ZIndex=10
+
+kbBtn.MouseButton1Click:Connect(function()
+if kbOpen then if kbPop then kbPop:Destroy()kbPop=nil end kbOpen=false return end
+kbOpen=true
+kbPop=Instance.new("Frame",frame)
+kbPop.Size=UDim2.new(0,200,0,240)
+kbPop.Position=UDim2.new(1,-210,1,-250)
+kbPop.BackgroundColor3=Color3.fromRGB(0,0,0)
+kbPop.BackgroundTransparency=0.9
+kbPop.BorderSizePixel=0
+Instance.new("UICorner",kbPop).CornerRadius=UDim.new(0,10)
+kbPop.ZIndex=10
+local c=Instance.new("TextButton",kbPop)
+c.Size=UDim2.new(0,20,0,20)
+c.Position=UDim2.new(1,-22,0,2)
+c.Text="X"
+c.Font=Enum.Font.GothamBold
+c.TextSize=18
+c.TextColor3=Color3.fromRGB(255,255,255)
+c.BackgroundColor3=Color3.fromRGB(200,60,60)
+c.BackgroundTransparency=0.4
+c.AutoButtonColor=false
+Instance.new("UICorner",c).CornerRadius=UDim.new(0,4)
+c.TextStrokeColor3=Color3.fromRGB(0,0,0)
+c.TextStrokeTransparency=0.3
+c.ZIndex=10
+c.MouseButton1Click:Connect(function()kbPop:Destroy()kbPop=nil kbOpen=false end)
+local pt=Instance.new("TextLabel",kbPop)
+pt.Size=UDim2.new(1,-30,0,25)
+pt.Position=UDim2.new(0,10,0,2)
+pt.Text="★ KEYBINDS ♡"
+pt.Font=Enum.Font.GothamBold
+pt.TextSize=14
+pt.TextColor3=Color3.fromRGB(255,255,255)
+pt.BackgroundColor3=Color3.fromRGB(0,0,0)
+pt.BackgroundTransparency=0.3
+pt.TextXAlignment=Enum.TextXAlignment.Left
+pt.TextStrokeColor3=Color3.fromRGB(0,0,0)
+pt.TextStrokeTransparency=0.2
+Instance.new("UICorner",pt).CornerRadius=UDim.new(0,4)
+pt.ZIndex=10
+local pl=Instance.new("TextLabel",kbPop)
+pl.Size=UDim2.new(1,-20,1,-35)
+pl.Position=UDim2.new(0,10,0,30)
+pl.Text="Inf Time AoE: V (toggle ON)\nBlaze/Angel/Illu: V\nNature Snipe: B\nSolar Blast: X\nSolar Ult Stun: X (toggle ON)\nGenesis Ray: C\nRenew Mana: C (toggle ON)\nInf Bullets: Hold N\nAngel Fling: F\nReset Char: R\nUnlock Ult: T"
+pl.Font=Enum.Font.Gotham
+pl.TextSize=12
+pl.TextColor3=Color3.fromRGB(255,255,255)
+pl.BackgroundColor3=Color3.fromRGB(0,0,0)
+pl.BackgroundTransparency=0.3
+pl.TextXAlignment=Enum.TextXAlignment.Left
+pl.TextYAlignment=Enum.TextYAlignment.Top
+pl.TextStrokeColor3=Color3.fromRGB(0,0,0)
+pl.TextStrokeTransparency=0.2
+Instance.new("UICorner",pl).CornerRadius=UDim.new(0,4)
+pl.ZIndex=10
 end)
 
-------------------------------------------------
--- TAB SWITCHING
-------------------------------------------------
-local function showTargetted()
-    targettedScrollingFrame.Visible = true
-    automatedScrollingFrame.Visible = false
-    miscScrollingFrame.Visible = false
-    tabTargetted.BackgroundColor3 = activeTabColor
-    tabAutomated.BackgroundColor3 = inactiveTabColor
-    tabMisc.BackgroundColor3 = inactiveTabColor
+-- MADE BY SOLARICY
+local made=Instance.new("TextLabel",frame)
+made.Size=UDim2.new(0.5,0,0,20)
+made.Position=UDim2.new(0,5,1,-25)
+made.Text="Made By Solaricy"
+made.Font=Enum.Font.Gotham
+made.TextSize=9
+made.TextColor3=Color3.fromRGB(255,255,255)
+made.BackgroundTransparency=1
+made.TextXAlignment=Enum.TextXAlignment.Left
+made.TextYAlignment=Enum.TextYAlignment.Center
+made.TextStrokeColor3=Color3.fromRGB(0,0,0)
+made.TextStrokeTransparency=0.2
+made.ZIndex=10
+
+-- MINIMIZE
+minBtn.MouseButton1Click:Connect(function()
+isMin=not isMin
+if isMin then
+minBtn.Text="+"
+frame.Size=mSize
+mc.Visible=false
+kbBtn.Visible=false
+made.Visible=false
+updateSymbolsVisibility(false)
+if kbPop then kbPop:Destroy()kbPop=nil kbOpen=false end
+else
+minBtn.Text="-"
+frame.Size=oSize
+mc.Visible=true
+kbBtn.Visible=true
+made.Visible=true
+updateSymbolsVisibility(true)
 end
-
-local function showAutomated()
-    targettedScrollingFrame.Visible = false
-    automatedScrollingFrame.Visible = true
-    miscScrollingFrame.Visible = false
-    tabTargetted.BackgroundColor3 = inactiveTabColor
-    tabAutomated.BackgroundColor3 = activeTabColor
-    tabMisc.BackgroundColor3 = inactiveTabColor
-end
-
-local function showMisc()
-    targettedScrollingFrame.Visible = false
-    automatedScrollingFrame.Visible = false
-    miscScrollingFrame.Visible = true
-    tabTargetted.BackgroundColor3 = inactiveTabColor
-    tabAutomated.BackgroundColor3 = inactiveTabColor
-    tabMisc.BackgroundColor3 = activeTabColor
-end
-
-tabTargetted.MouseButton1Click:Connect(showTargetted)
-tabAutomated.MouseButton1Click:Connect(showAutomated)
-tabMisc.MouseButton1Click:Connect(showMisc)
-showTargetted()
-
-------------------------------------------------
--- KEYBINDS POPUP SYSTEM
-------------------------------------------------
-local keybindsPopupOpen = false
-local keybindsPopup = nil
-
-local function toggleKeybindsPopup()
-    if keybindsPopupOpen then
-        if keybindsPopup then
-            keybindsPopup:Destroy()
-            keybindsPopup = nil
-        end
-        keybindsPopupOpen = false
-        return
-    end
-    
-    keybindsPopupOpen = true
-    keybindsPopup = Instance.new("Frame", frame)
-    keybindsPopup.Size = UDim2.new(0, 200, 0, 240) -- Increased height for new keybind
-    keybindsPopup.Position = UDim2.new(1, -210, 1, -250)
-    keybindsPopup.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-    keybindsPopup.BackgroundTransparency = 0.1
-    keybindsPopup.BorderSizePixel = 0
-    Instance.new("UICorner", keybindsPopup)
-    
-    local closeBtn = Instance.new("TextButton", keybindsPopup)
-    closeBtn.Size = UDim2.new(0, 20, 0, 20)
-    closeBtn.Position = UDim2.new(1, -22, 0, 2)
-    closeBtn.Text = "×"
-    closeBtn.Font = Enum.Font.GothamBold
-    closeBtn.TextSize = 18
-    closeBtn.TextColor3 = Color3.new(1, 1, 1)
-    closeBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
-    closeBtn.BackgroundTransparency = 0.1
-    closeBtn.AutoButtonColor = false
-    Instance.new("UICorner", closeBtn)
-    
-    closeBtn.MouseButton1Click:Connect(function()
-        keybindsPopup:Destroy()
-        keybindsPopup = nil
-        keybindsPopupOpen = false
-    end)
-    
-    local popupTitle = Instance.new("TextLabel", keybindsPopup)
-    popupTitle.Size = UDim2.new(1, -30, 0, 25)
-    popupTitle.Position = UDim2.new(0, 10, 0, 2)
-    popupTitle.Text = "KEYBINDS"
-    popupTitle.Font = Enum.Font.GothamBold
-    popupTitle.TextSize = 14
-    popupTitle.TextColor3 = Color3.new(1, 1, 1)
-    popupTitle.BackgroundTransparency = 1
-    popupTitle.TextXAlignment = Enum.TextXAlignment.Left
-    
-    local keybindsText = [[
-Inf Time AoE: V (toggle ON)
-Blaze/Angel/Illu: V
-Nature Snipe: B
-Solar Blast: X
-Solar Ult Stun: X (toggle ON)
-Genesis Ray: C
-Renew Mana: C (toggle ON)
-Inf Bullets: Hold N
-Angel Fling: F
-Reset Char: R
-Unlock Ult: T
-    ]]
-    
-    local keybindsLabel = Instance.new("TextLabel", keybindsPopup)
-    keybindsLabel.Size = UDim2.new(1, -20, 1, -35)
-    keybindsLabel.Position = UDim2.new(0, 10, 0, 30)
-    keybindsLabel.Text = keybindsText
-    keybindsLabel.Font = Enum.Font.Gotham
-    keybindsLabel.TextSize = 12
-    keybindsLabel.TextColor3 = Color3.new(0.9, 0.9, 0.9)
-    keybindsLabel.BackgroundTransparency = 1
-    keybindsLabel.TextXAlignment = Enum.TextXAlignment.Left
-    keybindsLabel.TextYAlignment = Enum.TextYAlignment.Top
-end
-
-local keybindsBtn = Instance.new("TextButton", frame)
-keybindsBtn.Size = UDim2.new(0, 70, 0, 20)
-keybindsBtn.Position = UDim2.new(1, -75, 1, -25)
-keybindsBtn.Text = "Keybinds"
-keybindsBtn.Font = Enum.Font.GothamBold
-keybindsBtn.TextSize = 11
-keybindsBtn.TextColor3 = Color3.new(1, 1, 1)
-keybindsBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-keybindsBtn.BackgroundTransparency = 0.2
-keybindsBtn.AutoButtonColor = false
-Instance.new("UICorner", keybindsBtn)
-
-keybindsBtn.MouseButton1Click:Connect(function()
-    toggleKeybindsPopup()
 end)
 
-local madeByText = Instance.new("TextLabel", frame)
-madeByText.Size = UDim2.new(0.5, 0, 0, 20)
-madeByText.Position = UDim2.new(0, 5, 1, -25)
-madeByText.Text = "Made By Solaricy"
-madeByText.Font = Enum.Font.Gotham
-madeByText.TextSize = 9
-madeByText.TextColor3 = Color3.new(0.7, 0.7, 0.7)
-madeByText.BackgroundTransparency = 1
-madeByText.TextXAlignment = Enum.TextXAlignment.Left
-madeByText.TextYAlignment = Enum.TextYAlignment.Center
-
-------------------------------------------------
--- MINIMIZE FUNCTIONALITY
-------------------------------------------------
-minimizeBtn.MouseButton1Click:Connect(function()
-    isMinimized = not isMinimized
-    
-    if isMinimized then
-        minimizeBtn.Text = "+"
-        frame.Size = minimizedSize
-        mainContent.Visible = false
-        keybindsBtn.Visible = false
-        madeByText.Visible = false
-        if keybindsPopup then
-            keybindsPopup:Destroy()
-            keybindsPopup = nil
-            keybindsPopupOpen = false
-        end
-    else
-        minimizeBtn.Text = "-"
-        frame.Size = originalSize
-        mainContent.Visible = true
-        keybindsBtn.Visible = true
-        madeByText.Visible = true
-    end
-end)
-
-------------------------------------------------
 -- KEYBINDS INPUT
-------------------------------------------------
-UserInputService.InputBegan:Connect(function(i,gp)
-    if gp then return end
-    
-    if i.KeyCode == Enum.KeyCode.V then
-        if infTimeAoEOn then
-            fireInfTimeAoE()
-        elseif blazeOn then
-            fireBlaze()
-        elseif angelUltOn then
-            fireAngelUlt()
-        elseif illusionOn then
-            fireIllusionTeleport()
-        end
-    elseif i.KeyCode == Enum.KeyCode.B and natureOn then
-        natureSnipe()
-    elseif i.KeyCode == Enum.KeyCode.X then
-        if solarUltStunOn then
-            fireSolarUltStun()
-        elseif solarBlastOn then
-            fireSolarBlast()
-        end
-    elseif i.KeyCode == Enum.KeyCode.C then
-        if renewManaOn then
-            renewMana()
-        elseif genesisRayOn then
-            fireGenesisRay()
-        end
-    elseif i.KeyCode == Enum.KeyCode.F and angelFlingOn then
-        castAngelFling()
-    elseif i.KeyCode == Enum.KeyCode.R and resetCharOn then
-        resetCharacter()
-    elseif i.KeyCode == Enum.KeyCode.T and unlockUltimateOn then
-        fireUnlockUltimate()
-    end
+UIS.InputBegan:Connect(function(i,g)
+if g then return end
+if i.KeyCode==Enum.KeyCode.V then
+if iaOn then fireIA()
+elseif bOn then fB()
+elseif aOn then fAU()
+elseif iOn then fIT()end
+elseif i.KeyCode==Enum.KeyCode.B and nOn then
+local h=gHRP()if not h then return end
+local c=plr.Character if not c then return end
+local m=c:FindFirstChild("HumanoidRootPart")if not m then return end
+local o=m.CFrame
+local ot=cam.CameraType
+local os=cam.CameraSubject
+cam.CameraType=Enum.CameraType.Attach
+cam.CameraSubject=h
+local p=Instance.new("Part",WS)
+p.Size=Vector3.new(12,1,12)
+p.Anchored=true
+p.CanCollide=true
+p.Transparency=1
+p.CFrame=CFrame.new(h.Position+Vector3.new(0,130,0))
+m.CFrame=p.CFrame+Vector3.new(0,5,0)
+task.wait(0.25)
+remotes.DoClientMagic:FireServer("Nature","Nature's Essence")
+remotes.DoMagic:InvokeServer("Nature","Nature's Essence",CFrame.new(m.Position,h.Position))
+task.wait(0.15)
+p:Destroy()
+m.CFrame=o
+cam.CameraSubject=c:FindFirstChildWhichIsA("Humanoid")or m
+cam.CameraType=ot
+elseif i.KeyCode==Enum.KeyCode.X then
+if ssOn then fireSS()
+elseif sbOn then fSB()end
+elseif i.KeyCode==Enum.KeyCode.C then
+if rmOn then renewMana()
+elseif grOn then fGR()end
+elseif i.KeyCode==Enum.KeyCode.F and afOn then fAF()
+elseif i.KeyCode==Enum.KeyCode.R and rcOn then fRC()
+elseif i.KeyCode==Enum.KeyCode.T and uuOn then fUU()end
 end)
